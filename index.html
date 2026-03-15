@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KILLSHOT.GG — CS:GO Gambling</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07080a; --bg2:#0e1016; --bg3:#141720; --panel:#181d2a; --panel2:#1e2435;
+  --border:#252d3d; --border2:#2e3850;
+  --orange:#ff6b1a; --orange2:#ff8c42; --yellow:#ffd700; --yellow2:#ffec6e;
+  --blue:#3d8ef0; --blue2:#5aa3ff; --green:#2ecc71; --green2:#4ade80;
+  --red:#e53e3e; --red2:#fc5c5c; --purple:#9b59b6; --teal:#00bcd4;
+  --text:#dce6f0; --text2:#7a8fa8; --text3:#3a4a60;
+  --font-h:'Bebas Neue',sans-serif; --font-b:'Rajdhani',sans-serif; --font-m:'Share Tech Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:15px;display:flex;flex-direction:column;}
+
+/* scanlines */
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.04) 3px,rgba(0,0,0,0.04) 4px);pointer-events:none;z-index:9999;}
+
+/* HEADER */
+#header{background:var(--bg2);border-bottom:2px solid var(--orange);display:flex;align-items:center;padding:0 16px;height:52px;gap:16px;flex-shrink:0;z-index:200;}
+.logo{font-family:var(--font-h);font-size:1.9rem;letter-spacing:4px;color:var(--orange);white-space:nowrap;}
+.logo b{color:var(--yellow);}
+.online-badge{display:flex;align-items:center;gap:6px;font-family:var(--font-m);font-size:.75rem;color:var(--green);white-space:nowrap;}
+.online-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.header-balance{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:5px 12px;font-family:var(--font-m);color:var(--yellow);font-size:1rem;display:flex;align-items:center;gap:6px;margin-left:auto;}
+.btn{background:var(--orange);color:#fff;border:none;border-radius:5px;padding:7px 16px;font-family:var(--font-b);font-weight:700;font-size:.9rem;letter-spacing:1px;cursor:pointer;text-transform:uppercase;transition:all .15s;white-space:nowrap;}
+.btn:hover{background:var(--orange2);transform:translateY(-1px);}
+.btn:active{transform:none;}
+.btn-sm{padding:5px 10px;font-size:.8rem;}
+.btn-green{background:var(--green);}
+.btn-green:hover{background:var(--green2);}
+.btn-red{background:var(--red);}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2);}
+.btn-ghost:hover{border-color:var(--orange);color:var(--orange);background:rgba(255,107,26,.08);}
+
+/* TICKER */
+#ticker{background:var(--bg2);border-bottom:1px solid var(--border);height:28px;overflow:hidden;display:flex;align-items:center;flex-shrink:0;}
+.ticker-inner{display:flex;gap:0;animation:tick 60s linear infinite;white-space:nowrap;}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tick-item{padding:0 24px;font-family:var(--font-m);font-size:.72rem;border-right:1px solid var(--border);display:flex;align-items:center;gap:8px;height:28px;}
+.tick-win{color:var(--green);}
+.tick-lose{color:var(--red);}
+
+/* NAV */
+#nav{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;flex-shrink:0;}
+.nav-tab{padding:11px 20px;font-family:var(--font-b);font-weight:700;font-size:.95rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;color:var(--text2);border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;}
+.nav-tab:hover{color:var(--text);background:rgba(255,107,26,.05);}
+.nav-tab.active{color:var(--orange);border-bottom-color:var(--orange);}
+.nav-tab .notif{background:var(--red);color:#fff;border-radius:10px;font-size:.65rem;padding:1px 5px;margin-left:5px;font-family:var(--font-m);}
+
+/* MAIN LAYOUT */
+#app{display:flex;flex:1;overflow:hidden;}
+
+/* LEFT SIDEBAR — coinflips */
+#sidebar-left{width:280px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.sidebar-header{padding:10px 12px;border-bottom:1px solid var(--border);font-family:var(--font-h);font-size:1.1rem;letter-spacing:2px;color:var(--orange);display:flex;align-items:center;justify-content:space-between;}
+.sidebar-scroll{flex:1;overflow-y:auto;padding:8px;}
+.sidebar-scroll::-webkit-scrollbar{width:3px;}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* RIGHT SIDEBAR — chat */
+#sidebar-right{width:260px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.chat-messages{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px;}
+.chat-messages::-webkit-scrollbar{width:3px;}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.chat-msg{font-size:.88rem;line-height:1.4;}
+.chat-msg .cm-name{font-weight:700;margin-right:4px;}
+.chat-msg .cm-text{color:var(--text2);}
+.chat-msg.self .cm-name{color:var(--yellow);}
+.chat-msg.bot .cm-name{color:var(--blue2);}
+.chat-msg.win-msg .cm-text{color:var(--green);}
+.chat-msg.system .cm-name{color:var(--orange);}
+.chat-input-row{display:flex;gap:6px;padding:8px;border-top:1px solid var(--border);}
+.chat-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:7px 10px;font-family:var(--font-b);font-size:.9rem;color:var(--text);outline:none;}
+.chat-input:focus{border-color:var(--orange);}
+.chat-input::placeholder{color:var(--text3);}
+
+/* CENTER — pages */
+#center{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px;}
+#center::-webkit-scrollbar{width:4px;}
+#center::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* COINFLIP CARD */
+.cf-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;transition:all .2s;cursor:pointer;}
+.cf-card:hover{border-color:var(--border2);background:var(--panel2);}
+.cf-card.my-game{border-color:var(--orange);box-shadow:0 0 12px rgba(255,107,26,.15);}
+.cf-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-h);font-size:1rem;flex-shrink:0;border:2px solid;}
+.cf-ct{background:rgba(61,142,240,.2);border-color:var(--blue);color:var(--blue);}
+.cf-t{background:rgba(255,215,0,.2);border-color:var(--yellow);color:var(--yellow);}
+.cf-info{flex:1;min-width:0;}
+.cf-names{font-weight:700;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cf-bet{font-family:var(--font-m);font-size:.8rem;color:var(--yellow);}
+.cf-vs{font-family:var(--font-h);font-size:1.4rem;color:var(--text3);flex-shrink:0;}
+.cf-join-btn{flex-shrink:0;}
+.cf-badge{font-family:var(--font-m);font-size:.7rem;padding:2px 8px;border-radius:3px;flex-shrink:0;}
+.cf-badge-waiting{background:rgba(255,215,0,.15);color:var(--yellow);border:1px solid rgba(255,215,0,.3);}
+.cf-badge-live{background:rgba(46,204,113,.15);color:var(--green);border:1px solid rgba(46,204,113,.3);}
+
+/* COINFLIP CREATE */
+.create-cf{background:var(--panel);border:1px dashed var(--border2);border-radius:10px;padding:14px;margin-bottom:12px;}
+.create-cf-title{font-family:var(--font-h);font-size:1.1rem;letter-spacing:2px;color:var(--text2);margin-bottom:10px;}
+
+/* ROULETTE */
+.roulette-wrap{max-width:860px;margin:0 auto;}
+.r-countdown{text-align:center;margin-bottom:12px;}
+.r-countdown-num{font-family:var(--font-h);font-size:5rem;letter-spacing:4px;line-height:1;transition:color .3s;}
+.r-countdown-num.urgent{color:var(--red);animation:shake .1s infinite;}
+.r-countdown-num.normal{color:var(--orange);}
+.r-countdown-label{font-family:var(--font-m);font-size:.75rem;color:var(--text3);letter-spacing:3px;}
+@keyframes shake{0%,100%{transform:translateX(0)}50%{transform:translateX(2px)}}
+.r-track-outer{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:16px;position:relative;overflow:hidden;}
+.r-pointer{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:10;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:16px solid var(--orange);filter:drop-shadow(0 0 6px var(--orange));}
+.r-pointer-bottom{position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:10;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:16px solid var(--orange);}
+.r-track-clip{overflow:hidden;border-radius:8px;}
+.r-track{display:flex;gap:3px;will-change:transform;}
+.r-cell{flex-shrink:0;width:68px;height:68px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:var(--font-h);font-size:1.3rem;user-select:none;transition:transform .1s;}
+.r-cell.red{background:rgba(229,62,62,.3);color:var(--red2);border:1px solid rgba(229,62,62,.5);}
+.r-cell.black{background:rgba(20,23,32,.9);color:var(--text2);border:1px solid var(--border);}
+.r-cell.green{background:rgba(46,204,113,.25);color:var(--green2);border:1px solid rgba(46,204,113,.5);}
+.r-bet-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px;}
+.r-bet-btn{background:var(--panel);border:2px solid var(--border);border-radius:10px;padding:14px 10px;cursor:pointer;text-align:center;transition:all .2s;}
+.r-bet-btn:hover,.r-bet-btn.sel{transform:translateY(-2px);}
+.r-bet-btn.sel-red{border-color:var(--red2);background:rgba(229,62,62,.1);}
+.r-bet-btn.sel-black{border-color:#666;background:rgba(100,100,100,.1);}
+.r-bet-btn.sel-green{border-color:var(--green);background:rgba(46,204,113,.1);}
+.r-bet-label{font-family:var(--font-h);font-size:1.4rem;letter-spacing:2px;margin-top:4px;}
+.r-bet-label.red{color:var(--red2);}
+.r-bet-label.black{color:var(--text2);}
+.r-bet-label.green{color:var(--green2);}
+.r-bet-mult{font-family:var(--font-m);font-size:.75rem;color:var(--text3);margin-top:2px;}
+.r-bet-pool{font-family:var(--font-m);font-size:.8rem;color:var(--text2);margin-top:6px;}
+.r-bet-players{font-size:.75rem;color:var(--text3);}
+
+/* AI BETS FEED */
+.ai-bets-feed{background:var(--bg3);border:1px solid var(--border);border-radius:8px;max-height:160px;overflow-y:auto;margin-bottom:14px;}
+.ai-bets-feed::-webkit-scrollbar{width:3px;}
+.ai-bets-feed::-webkit-scrollbar-thumb{background:var(--border2);}
+.ai-bet-item{padding:5px 10px;border-bottom:1px solid rgba(37,45,61,.5);display:flex;align-items:center;gap:8px;font-size:.82rem;animation:fadeSlide .3s ease;}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.ai-bet-name{font-weight:700;min-width:110px;}
+.ai-bet-side-r{color:var(--red2);}
+.ai-bet-side-b{color:var(--text2);}
+.ai-bet-side-g{color:var(--green2);}
+.ai-bet-amt{font-family:var(--font-m);color:var(--yellow);margin-left:auto;}
+
+/* RESULT FLASH */
+.result-flash{text-align:center;padding:16px;border-radius:8px;font-family:var(--font-h);font-size:2.5rem;letter-spacing:4px;display:none;margin:10px 0;}
+.result-flash.visible{display:block;animation:popIn .4s cubic-bezier(.34,1.56,.64,1);}
+.result-flash.win{background:rgba(46,204,113,.12);border:1px solid var(--green);color:var(--green);}
+.result-flash.lose{background:rgba(229,62,62,.12);border:1px solid var(--red);color:var(--red);}
+@keyframes popIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* JACKPOT */
+.jp-pot-display{text-align:center;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;position:relative;overflow:hidden;}
+.jp-pot-display::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,107,26,.07),transparent 65%);pointer-events:none;}
+.jp-pot-label{font-family:var(--font-h);font-size:1rem;letter-spacing:4px;color:var(--text3);}
+.jp-pot-val{font-family:var(--font-h);font-size:4.5rem;color:var(--yellow);line-height:1;letter-spacing:2px;}
+.jp-pot-timer{font-family:var(--font-m);font-size:.8rem;color:var(--text2);margin-top:6px;}
+.jp-bar-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:14px;position:relative;}
+.jp-bar{height:54px;border-radius:5px;display:flex;overflow:hidden;position:relative;}
+.jp-seg{display:flex;align-items:center;justify-content:center;font-family:var(--font-h);font-size:.85rem;overflow:hidden;transition:width .4s ease;min-width:0;white-space:nowrap;}
+.jp-arrow{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:3px;height:66px;background:var(--orange);box-shadow:0 0 8px var(--orange);}
+.jp-arrow::before{content:'';position:absolute;top:-7px;left:-8px;border-left:9px solid transparent;border-right:9px solid transparent;border-top:12px solid var(--orange);}
+.jp-players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:14px;max-height:200px;overflow-y:auto;}
+.jp-player-card{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:9px 10px;display:flex;align-items:center;gap:8px;font-size:.85rem;}
+.jp-p-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-h);font-size:.85rem;flex-shrink:0;}
+.jp-p-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.jp-p-bet{font-family:var(--font-m);font-size:.75rem;color:var(--text2);}
+.jp-p-pct{font-family:var(--font-m);font-size:.75rem;font-weight:700;margin-left:auto;flex-shrink:0;}
+
+/* CRASH */
+.crash-layout{display:grid;grid-template-columns:1fr 280px;gap:14px;}
+.crash-graph-wrap{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;}
+canvas#cg{width:100%;height:280px;display:block;background:var(--bg3);border-radius:6px;}
+.crash-mult{text-align:center;font-family:var(--font-h);font-size:4rem;letter-spacing:4px;padding:8px 0;transition:color .3s;}
+.crash-mult.safe{color:var(--green);}
+.crash-mult.danger{color:var(--orange);}
+.crash-mult.crashed{color:var(--red);}
+.crash-live-bets{background:var(--bg3);border:1px solid var(--border);border-radius:8px;margin-top:10px;max-height:130px;overflow-y:auto;}
+.crash-live-bets::-webkit-scrollbar{width:3px;}
+.crash-live-bet-item{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid rgba(37,45,61,.4);font-size:.82rem;}
+.clb-name{font-weight:700;min-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.clb-bet{font-family:var(--font-m);color:var(--yellow);min-width:70px;}
+.clb-status{font-family:var(--font-m);font-size:.75rem;margin-left:auto;}
+.clb-status.cashed{color:var(--green);}
+.clb-status.waiting{color:var(--text2);}
+.clb-status.lost{color:var(--red);}
+
+/* CRASH PANEL */
+.crash-panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;}
+.crash-hist-dots{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+.c-dot{font-family:var(--font-m);font-size:.75rem;padding:3px 8px;border-radius:3px;font-weight:700;}
+.c-dot.low{background:rgba(229,62,62,.15);color:var(--red2);}
+.c-dot.mid{background:rgba(255,215,0,.15);color:var(--yellow);}
+.c-dot.high{background:rgba(46,204,113,.15);color:var(--green2);}
+.cashout-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--green),#1a9e56);border:none;border-radius:7px;font-family:var(--font-h);font-size:1.7rem;letter-spacing:3px;color:#fff;cursor:pointer;transition:all .2s;text-shadow:0 2px 4px rgba(0,0,0,.3);}
+.cashout-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 20px rgba(46,204,113,.3);}
+.cashout-btn:disabled{opacity:.35;cursor:not-allowed;}
+
+/* TRADES */
+.trades-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;}
+.trade-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px;transition:all .2s;}
+.trade-card:hover{border-color:var(--border2);}
+.trade-card-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.trade-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-h);font-size:.9rem;flex-shrink:0;}
+.trade-name{font-weight:700;font-size:.9rem;}
+.trade-sub{font-size:.75rem;color:var(--text2);}
+.trade-items{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+.trade-item{background:var(--bg3);border-radius:5px;padding:6px 8px;font-size:.75rem;border:1px solid var(--border);text-align:center;}
+.trade-item-name{color:var(--text2);font-size:.7rem;}
+.trade-item-val{color:var(--yellow);font-family:var(--font-m);font-size:.8rem;}
+.trade-item.rarity-mil{border-color:rgba(61,142,240,.4);}
+.trade-item.rarity-res{border-color:rgba(155,89,182,.4);}
+.trade-item.rarity-class{border-color:rgba(255,107,26,.4);}
+.trade-item.rarity-cov{border-color:rgba(229,62,62,.4);}
+.trade-arrow{text-align:center;color:var(--text3);font-size:1.4rem;margin:6px 0;}
+
+/* FORM ELEMENTS */
+.form-group{display:flex;flex-direction:column;gap:4px;}
+.form-label{font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:700;}
+input[type=number],input[type=text],select{background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:8px 12px;font-family:var(--font-m);font-size:.95rem;color:var(--yellow);outline:none;width:100%;transition:border-color .2s;}
+input[type=number]:focus,input[type=text]:focus,select:focus{border-color:var(--orange);}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+select{color:var(--text);}
+select option{background:var(--bg3);}
+.qbet-row{display:flex;gap:5px;flex-wrap:wrap;}
+.qb{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:5px 9px;font-family:var(--font-m);font-size:.8rem;color:var(--text2);cursor:pointer;transition:all .15s;}
+.qb:hover{border-color:var(--orange);color:var(--orange);}
+.input-row{display:flex;gap:8px;align-items:flex-end;}
+.input-row .form-group{flex:1;}
+
+/* STATS STRIP */
+.stats-strip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.stat-pill{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:8px 14px;flex:1;min-width:100px;}
+.stat-pill-label{font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;}
+.stat-pill-val{font-family:var(--font-m);font-size:1.2rem;color:var(--text);font-weight:700;margin-top:1px;}
+.stat-pill-val.pos{color:var(--green);}
+.stat-pill-val.neg{color:var(--red);}
+
+/* SETTINGS PAGE */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:800px;}
+.settings-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.settings-card-title{font-family:var(--font-h);font-size:1.1rem;letter-spacing:2px;color:var(--orange);margin-bottom:12px;}
+.settings-row{margin-bottom:10px;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(37,45,61,.5);}
+.toggle-label{font-weight:600;font-size:.9rem;}
+.tog{width:40px;height:22px;background:var(--bg3);border:1px solid var(--border);border-radius:11px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;}
+.tog.on{background:var(--green);}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;}
+.tog.on::after{transform:translateX(18px);}
+.range-row{display:flex;align-items:center;gap:10px;margin:8px 0;}
+.range-label{font-size:.8rem;color:var(--text2);min-width:140px;}
+input[type=range]{flex:1;accent-color:var(--orange);}
+.range-val{font-family:var(--font-m);font-size:.85rem;color:var(--yellow);min-width:50px;text-align:right;}
+.save-btn{background:var(--orange);border:none;border-radius:5px;padding:10px 22px;font-family:var(--font-b);font-weight:700;color:#fff;cursor:pointer;font-size:.9rem;margin-top:10px;transition:all .2s;}
+.save-btn:hover{background:var(--orange2);}
+
+/* NOTIFICATIONS */
+#notifs{position:fixed;bottom:16px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:9997;pointer-events:none;}
+.notif{background:var(--panel);border:1px solid var(--border);border-radius:7px;padding:11px 16px;font-size:.9rem;font-weight:600;max-width:300px;pointer-events:all;animation:nIn .3s ease;border-left:4px solid var(--orange);}
+.notif.win{border-left-color:var(--green);color:var(--green2);}
+.notif.lose{border-left-color:var(--red);}
+.notif.info{border-left-color:var(--blue);}
+@keyframes nIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* COINFLIP MODAL */
+#cf-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:500;backdrop-filter:blur(3px);}
+#cf-modal.open{display:flex;}
+.cf-modal-box{background:var(--panel);border:1px solid var(--border2);border-radius:14px;padding:28px;width:440px;max-width:95vw;position:relative;}
+.cf-modal-title{font-family:var(--font-h);font-size:1.8rem;letter-spacing:3px;color:var(--orange);margin-bottom:16px;}
+.cf-stage{display:flex;align-items:center;justify-content:center;gap:32px;padding:20px;background:var(--bg3);border-radius:10px;margin-bottom:16px;position:relative;min-height:130px;}
+.cf-stage-vs{font-family:var(--font-h);font-size:2.5rem;color:var(--text3);position:absolute;}
+.cf-coin-wrap{position:absolute;left:50%;transform:translateX(-50%);width:80px;height:80px;perspective:500px;}
+.cf-coin{width:80px;height:80px;border-radius:50%;transform-style:preserve-3d;position:relative;}
+.cf-coin.flipping{animation:flip 1.8s cubic-bezier(.4,0,.6,1) forwards;}
+@keyframes flip{0%{transform:rotateY(0)}100%{transform:rotateY(1440deg)}}
+.cf-face{position:absolute;inset:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3px solid;}
+.cf-face-ct{background:rgba(61,142,240,.2);border-color:var(--blue);box-shadow:0 0 16px rgba(61,142,240,.3);}
+.cf-face-t{background:rgba(255,215,0,.2);border-color:var(--yellow);box-shadow:0 0 16px rgba(255,215,0,.3);transform:rotateY(180deg);}
+.cf-close{position:absolute;top:12px;right:14px;background:none;border:none;color:var(--text2);font-size:1.4rem;cursor:pointer;line-height:1;}
+.cf-close:hover{color:var(--text);}
+.cf-result-banner{text-align:center;padding:12px;border-radius:7px;font-family:var(--font-h);font-size:1.8rem;letter-spacing:3px;display:none;margin-top:10px;}
+.cf-result-banner.visible{display:block;animation:popIn .4s cubic-bezier(.34,1.56,.64,1);}
+.cf-result-banner.win{background:rgba(46,204,113,.12);border:1px solid var(--green);color:var(--green);}
+.cf-result-banner.lose{background:rgba(229,62,62,.12);border:1px solid var(--red);color:var(--red);}
+
+/* LEADERBOARD in sidebar */
+.lb-item{display:flex;align-items:center;gap:8px;padding:7px 6px;border-bottom:1px solid rgba(37,45,61,.4);font-size:.85rem;}
+.lb-rank{font-family:var(--font-m);font-size:.75rem;color:var(--text3);width:20px;text-align:center;flex-shrink:0;}
+.lb-rank.gold{color:var(--yellow);}
+.lb-rank.silver{color:var(--text2);}
+.lb-rank.bronze{color:#cd7f32;}
+.lb-avatar-sm{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-h);font-size:.7rem;flex-shrink:0;}
+.lb-name{font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lb-val{font-family:var(--font-m);font-size:.75rem;color:var(--yellow);}
+
+/* Misc */
+.section-head{font-family:var(--font-h);font-size:1.5rem;letter-spacing:3px;color:var(--orange);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.section-head-sub{font-family:var(--font-m);font-size:.75rem;color:var(--text3);letter-spacing:1px;font-family:var(--font-m);}
+.divider{border:none;border-top:1px solid var(--border);margin:12px 0;}
+.coin-disp{font-size:1rem;}
+.tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:.72rem;font-family:var(--font-m);font-weight:700;}
+.tag-ct{background:rgba(61,142,240,.15);color:var(--blue2);border:1px solid rgba(61,142,240,.3);}
+.tag-t{background:rgba(255,215,0,.15);color:var(--yellow2);border:1px solid rgba(255,215,0,.3);}
+.tag-green{background:rgba(46,204,113,.15);color:var(--green2);border:1px solid rgba(46,204,113,.3);}
+.tag-red{background:rgba(229,62,62,.15);color:var(--red2);border:1px solid rgba(229,62,62,.3);}
+
+@media(max-width:900px){#sidebar-left,#sidebar-right{display:none;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="logo">KILL<b>SHOT</b>.GG</div>
+  <div class="online-badge"><span class="online-dot"></span><span id="onlineCount">1,247</span> ONLINE</div>
+  <div style="display:flex;gap:8px;align-items:center;margin-left:16px;">
+    <div class="tag tag-ct">🛡 CT SIDE</div>
+  </div>
+  <div class="header-balance">🪙 <span id="balDisp">5,000</span></div>
+  <button class="btn btn-sm" onclick="freeCoins()">+ FREE COINS</button>
+  <button class="btn btn-sm btn-ghost" onclick="showPage('settings')">⚙ SETTINGS</button>
+</div>
+
+<!-- TICKER -->
+<div id="ticker"><div class="ticker-inner" id="tickerInner"></div></div>
+
+<!-- NAV -->
+<div id="nav">
+  <div class="nav-tab active" id="tab-coinflip" onclick="showPage('coinflip')">⚡ COINFLIP <span class="notif" id="cf-notif">12</span></div>
+  <div class="nav-tab" id="tab-roulette" onclick="showPage('roulette')">🎡 ROULETTE</div>
+  <div class="nav-tab" id="tab-jackpot" onclick="showPage('jackpot')">💎 JACKPOT</div>
+  <div class="nav-tab" id="tab-crash" onclick="showPage('crash')">📈 CRASH</div>
+  <div class="nav-tab" id="tab-trades" onclick="showPage('trades')">🔄 TRADES</div>
+  <div class="nav-tab" id="tab-leaderboard" onclick="showPage('leaderboard')">🏆 LEADERBOARD</div>
+  <div class="nav-tab" id="tab-settings" onclick="showPage('settings')">⚙ SETTINGS</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+  <!-- LEFT: Coinflips list -->
+  <div id="sidebar-left">
+    <div class="sidebar-header">
+      ⚡ LIVE COINFLIPS
+      <span style="font-family:var(--font-m);font-size:.75rem;color:var(--text2)" id="cf-count">0 active</span>
+    </div>
+    <div class="sidebar-scroll" id="cfSidebarList"></div>
+  </div>
+
+  <!-- CENTER -->
+  <div id="center">
+
+    <!-- COINFLIP PAGE -->
+    <div class="page active" id="page-coinflip">
+      <div class="stats-strip" id="statsStrip"></div>
+      <div class="section-head">⚡ COINFLIP <span class="section-head-sub">CREATE OR JOIN A FLIP</span></div>
+      <div class="create-cf">
+        <div class="create-cf-title">CREATE FLIP</div>
+        <div class="input-row" style="margin-bottom:8px;">
+          <div class="form-group"><div class="form-label">BET</div><input type="number" id="cfBetAmt" value="200" min="10"></div>
+          <div class="form-group"><div class="form-label">SIDE</div>
+            <select id="cfSide">
+              <option value="ct">🛡 CT</option>
+              <option value="t">⚔ T</option>
+            </select>
+          </div>
+          <button class="btn" onclick="createCoinflip()" style="align-self:flex-end;padding:8px 18px;">CREATE</button>
+        </div>
+        <div class="qbet-row">
+          <div class="qb" onclick="setQ('cfBetAmt',50)">50</div>
+          <div class="qb" onclick="setQ('cfBetAmt',100)">100</div>
+          <div class="qb" onclick="setQ('cfBetAmt',250)">250</div>
+          <div class="qb" onclick="setQ('cfBetAmt',500)">500</div>
+          <div class="qb" onclick="setQ('cfBetAmt',1000)">1K</div>
+          <div class="qb" onclick="halfQ('cfBetAmt')">½</div>
+          <div class="qb" onclick="dblQ('cfBetAmt')">2×</div>
+          <div class="qb" onclick="maxQ('cfBetAmt')">MAX</div>
+        </div>
+      </div>
+      <div id="cfGamesList"></div>
+    </div>
+
+    <!-- ROULETTE PAGE -->
+    <div class="page" id="page-roulette">
+      <div class="stats-strip" id="statsStripR"></div>
+      <div class="roulette-wrap">
+        <div class="r-countdown">
+          <div class="r-countdown-num normal" id="rCountdown">30</div>
+          <div class="r-countdown-label">SECONDS UNTIL SPIN</div>
+        </div>
+        <div class="r-track-outer">
+          <div class="r-pointer"></div>
+          <div class="r-pointer-bottom"></div>
+          <div class="r-track-clip">
+            <div class="r-track" id="rTrack"></div>
+          </div>
+        </div>
+        <div class="r-bet-grid">
+          <div class="r-bet-btn" id="rbRed" onclick="selRoulette('red')">
+            <div style="font-size:2rem">🔴</div>
+            <div class="r-bet-label red">RED</div>
+            <div class="r-bet-mult">2× PAYOUT</div>
+            <div class="r-bet-pool" id="rPoolRed">🪙 0 · 0 bets</div>
+            <div class="r-bet-players" id="rPlayersRed"></div>
+          </div>
+          <div class="r-bet-btn" id="rbBlack" onclick="selRoulette('black')">
+            <div style="font-size:2rem">⚫</div>
+            <div class="r-bet-label black">BLACK</div>
+            <div class="r-bet-mult">2× PAYOUT</div>
+            <div class="r-bet-pool" id="rPoolBlack">🪙 0 · 0 bets</div>
+            <div class="r-bet-players" id="rPlayersBlack"></div>
+          </div>
+          <div class="r-bet-btn" id="rbGreen" onclick="selRoulette('green')">
+            <div style="font-size:2rem">💚</div>
+            <div class="r-bet-label green">GREEN</div>
+            <div class="r-bet-mult">14× PAYOUT</div>
+            <div class="r-bet-pool" id="rPoolGreen">🪙 0 · 0 bets</div>
+            <div class="r-bet-players" id="rPlayersGreen"></div>
+          </div>
+        </div>
+        <div class="section-head" style="font-size:1rem;margin-bottom:6px;">AI BETS THIS ROUND</div>
+        <div class="ai-bets-feed" id="aiBetsFeed"></div>
+        <div class="input-row" style="margin-bottom:10px;">
+          <div class="form-group" style="flex:1"><div class="form-label">YOUR BET</div><input type="number" id="rBet" value="100" min="10"></div>
+          <div class="qbet-row" style="align-self:flex-end;gap:4px;">
+            <div class="qb" onclick="setQ('rBet',50)">50</div>
+            <div class="qb" onclick="setQ('rBet',100)">100</div>
+            <div class="qb" onclick="setQ('rBet',500)">500</div>
+            <div class="qb" onclick="halfQ('rBet')">½</div>
+            <div class="qb" onclick="dblQ('rBet')">2×</div>
+            <div class="qb" onclick="maxQ('rBet')">MAX</div>
+          </div>
+        </div>
+        <button class="btn" id="rBetBtn" onclick="placeRouletteBet()" style="width:100%;padding:12px;font-size:1.1rem;">PLACE BET</button>
+        <div class="result-flash" id="rResult"></div>
+        <div style="margin-top:12px;">
+          <div class="form-label" style="margin-bottom:6px;">RECENT RESULTS</div>
+          <div class="crash-hist-dots" id="rHistory"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JACKPOT PAGE -->
+    <div class="page" id="page-jackpot">
+      <div class="jp-pot-display">
+        <div class="jp-pot-label">CURRENT POT</div>
+        <div class="jp-pot-val">🪙 <span id="jpPot">0</span></div>
+        <div class="jp-pot-timer" id="jpTimer">Drawing in 30s</div>
+      </div>
+      <div class="jp-bar-wrap">
+        <div class="jp-arrow"></div>
+        <div class="jp-bar" id="jpBar"><div class="jp-seg" style="width:100%;background:#252d3d;color:#3a4a60">Waiting...</div></div>
+      </div>
+      <div class="jp-players-grid" id="jpPlayers"></div>
+      <div class="input-row" style="margin-bottom:10px;">
+        <div class="form-group" style="flex:1"><div class="form-label">YOUR BET</div><input type="number" id="jpBet" value="200" min="10"></div>
+        <div class="qbet-row" style="align-self:flex-end;gap:4px;">
+          <div class="qb" onclick="setQ('jpBet',100)">100</div>
+          <div class="qb" onclick="setQ('jpBet',500)">500</div>
+          <div class="qb" onclick="dblQ('jpBet')">2×</div>
+          <div class="qb" onclick="maxQ('jpBet')">MAX</div>
+        </div>
+        <button class="btn" onclick="joinJackpot()" style="align-self:flex-end;">JOIN POT</button>
+      </div>
+      <div class="result-flash" id="jpResult"></div>
+    </div>
+
+    <!-- CRASH PAGE -->
+    <div class="page" id="page-crash">
+      <div class="crash-layout">
+        <div>
+          <div class="crash-graph-wrap">
+            <canvas id="cg" width="600" height="280"></canvas>
+            <div class="crash-mult safe" id="crashMult">1.00×</div>
+          </div>
+          <div class="section-head" style="font-size:.95rem;margin-top:10px;margin-bottom:4px;">LIVE BETS</div>
+          <div class="crash-live-bets" id="crashLiveBets"></div>
+          <div style="margin-top:8px;"><div class="form-label" style="margin-bottom:4px;">RECENT CRASHES</div><div class="crash-hist-dots" id="crashHist"></div></div>
+        </div>
+        <div class="crash-panel">
+          <div class="section-head" style="font-size:1.2rem;margin-bottom:0;">📈 CRASH</div>
+          <div class="form-group"><div class="form-label">BET AMOUNT</div><input type="number" id="crashBet" value="100" min="10"></div>
+          <div class="qbet-row">
+            <div class="qb" onclick="setQ('crashBet',50)">50</div>
+            <div class="qb" onclick="setQ('crashBet',100)">100</div>
+            <div class="qb" onclick="setQ('crashBet',250)">250</div>
+            <div class="qb" onclick="halfQ('crashBet')">½</div>
+            <div class="qb" onclick="dblQ('crashBet')">2×</div>
+            <div class="qb" onclick="maxQ('crashBet')">MAX</div>
+          </div>
+          <div class="form-group"><div class="form-label">AUTO CASHOUT</div>
+            <div style="display:flex;align-items:center;gap:6px;"><input type="number" id="autoCO" value="2.0" step="0.1" min="1.1"><span style="font-family:var(--font-m);color:var(--text2);">×</span></div>
+          </div>
+          <button class="btn" id="crashBetBtn" onclick="placeCrashBet()" style="padding:12px;font-size:1rem;">PLACE BET</button>
+          <button class="cashout-btn" id="cashoutBtn" onclick="doCashout()" disabled>CASH OUT</button>
+          <div id="crashStatus" style="font-family:var(--font-m);font-size:.8rem;color:var(--text2);text-align:center;"></div>
+          <hr class="divider">
+          <div class="form-label" style="margin-bottom:6px;">MULTIPLIER HISTORY</div>
+          <div class="crash-hist-dots" id="crashHistPanel"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRADES PAGE -->
+    <div class="page" id="page-trades">
+      <div class="section-head">🔄 TRADES <span class="section-head-sub">AI SKIN TRADING</span></div>
+      <div style="margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-sm" onclick="genTrades()">🔄 REFRESH TRADES</button>
+        <span style="font-family:var(--font-m);font-size:.8rem;color:var(--text2);align-self:center;" id="tradeCount"></span>
+      </div>
+      <div class="trades-grid" id="tradesGrid"></div>
+    </div>
+
+    <!-- LEADERBOARD PAGE -->
+    <div class="page" id="page-leaderboard">
+      <div class="section-head">🏆 LEADERBOARD</div>
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+        <table style="width:100%;border-collapse:collapse;" id="lbTable">
+          <thead><tr style="border-bottom:1px solid var(--border);">
+            <th style="padding:10px 14px;text-align:left;font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">#</th>
+            <th style="padding:10px 14px;text-align:left;font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">PLAYER</th>
+            <th style="padding:10px 14px;text-align:left;font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">GAMES</th>
+            <th style="padding:10px 14px;text-align:left;font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">W/L</th>
+            <th style="padding:10px 14px;text-align:left;font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">WAGERED</th>
+            <th style="padding:10px 14px;text-align:left;font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">PROFIT</th>
+          </tr></thead>
+          <tbody id="lbBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div class="section-head">⚙ SETTINGS</div>
+      <div class="settings-grid">
+        <div class="settings-card">
+          <div class="settings-card-title">AI TRAFFIC</div>
+          <div class="range-row"><span class="range-label">Bot activity level</span><input type="range" id="sTraffic" min="1" max="10" value="7" oninput="document.getElementById('sTrafficVal').textContent=this.value"><span class="range-val" id="sTrafficVal">7</span></div>
+          <div class="range-row"><span class="range-label">Chat message rate</span><input type="range" id="sChatRate" min="1" max="10" value="5" oninput="document.getElementById('sChatRateVal').textContent=this.value"><span class="range-val" id="sChatRateVal">5</span></div>
+          <div class="range-row"><span class="range-label">Coinflip gen rate</span><input type="range" id="sCfRate" min="1" max="10" value="6" oninput="document.getElementById('sCfRateVal').textContent=this.value"><span class="range-val" id="sCfRateVal">6</span></div>
+          <div class="range-row"><span class="range-label">Roulette AI bets/round</span><input type="range" id="sRoulBots" min="0" max="50" value="20" oninput="document.getElementById('sRoulBotsVal').textContent=this.value"><span class="range-val" id="sRoulBotsVal">20</span></div>
+          <div class="range-row"><span class="range-label">Jackpot bot entries</span><input type="range" id="sJpBots" min="0" max="30" value="12" oninput="document.getElementById('sJpBotsVal').textContent=this.value"><span class="range-val" id="sJpBotsVal">12</span></div>
+          <div class="range-row"><span class="range-label">Crash AI players</span><input type="range" id="sCrashBots" min="0" max="30" value="15" oninput="document.getElementById('sCrashBotsVal').textContent=this.value"><span class="range-val" id="sCrashBotsVal">15</span></div>
+          <button class="save-btn" onclick="applySettings()">APPLY</button>
+        </div>
+        <div class="settings-card">
+          <div class="settings-card-title">GAME TOGGLES</div>
+          <div class="toggle-row"><span class="toggle-label">Coinflip enabled</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><span class="toggle-label">Roulette enabled</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><span class="toggle-label">Jackpot enabled</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><span class="toggle-label">Crash enabled</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><span class="toggle-label">Trades enabled</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><span class="toggle-label">AI chat enabled</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="toggle-row"><span class="toggle-label">Free coins button</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div class="settings-card">
+          <div class="settings-card-title">COIN SETTINGS</div>
+          <div class="settings-row"><div class="form-label">Starting balance</div><input type="number" value="5000" id="sStartBal"></div>
+          <div class="settings-row"><div class="form-label">Free coins amount</div><input type="number" value="1000" id="sFreeCoins"></div>
+          <div class="settings-row"><div class="form-label">Min bet</div><input type="number" value="10" id="sMinBet"></div>
+          <div class="settings-row"><div class="form-label">Max bet</div><input type="number" value="50000" id="sMaxBet"></div>
+          <button class="save-btn" onclick="applySettings()">SAVE</button>
+        </div>
+        <div class="settings-card">
+          <div class="settings-card-title">FAKE ONLINE COUNT</div>
+          <div class="range-row"><span class="range-label">Base online count</span><input type="range" id="sOnline" min="100" max="5000" value="1247" oninput="document.getElementById('sOnlineVal').textContent=this.value"><span class="range-val" id="sOnlineVal">1247</span></div>
+          <div class="range-row"><span class="range-label">Fluctuation speed</span><input type="range" id="sFlux" min="1" max="10" value="4" oninput="document.getElementById('sFluxVal').textContent=this.value"><span class="range-val" id="sFluxVal">4</span></div>
+          <div class="settings-card-title" style="margin-top:14px;">ROULETTE HOUSE EDGE</div>
+          <div class="range-row"><span class="range-label">House edge %</span><input type="range" id="sHouseEdge" min="0" max="20" value="5" oninput="document.getElementById('sHouseEdgeVal').textContent=this.value+'%'"><span class="range-val" id="sHouseEdgeVal">5%</span></div>
+          <button class="save-btn" onclick="applySettings()">SAVE</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end center -->
+
+  <!-- RIGHT: Chat -->
+  <div id="sidebar-right">
+    <div class="sidebar-header" style="font-size:1rem;">💬 CHAT
+      <span style="font-family:var(--font-m);font-size:.7rem;color:var(--text2)" id="chatOnline">247 online</span>
+    </div>
+    <div class="chat-messages" id="chatBox"></div>
+    <div class="chat-input-row">
+      <input type="text" class="chat-input" id="chatInput" placeholder="Say something..." maxlength="100" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn btn-sm" onclick="sendChat()">SEND</button>
+    </div>
+  </div>
+
+</div><!-- end app -->
+
+<!-- COINFLIP MODAL -->
+<div id="cf-modal">
+  <div class="cf-modal-box">
+    <button class="cf-close" onclick="closeCfModal()">✕</button>
+    <div class="cf-modal-title">⚡ COINFLIP</div>
+    <div class="cf-stage" id="cfStage">
+      <div class="player-slot" id="cfP1Slot" style="display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1;">
+        <div class="cf-avatar cf-ct" id="cfP1Av">??</div>
+        <div style="font-weight:700;font-size:.9rem;" id="cfP1Name">Player</div>
+        <div class="cf-bet" id="cfP1Bet">—</div>
+      </div>
+      <div class="cf-stage-vs">VS</div>
+      <div class="cf-coin-wrap">
+        <div class="cf-coin" id="cfCoin">
+          <div class="cf-face cf-face-ct">🛡</div>
+          <div class="cf-face cf-face-t">⚔</div>
+        </div>
+      </div>
+      <div class="player-slot" id="cfP2Slot" style="display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1;">
+        <div class="cf-avatar cf-t" id="cfP2Av">BOT</div>
+        <div style="font-weight:700;font-size:.9rem;" id="cfP2Name">Waiting...</div>
+        <div class="cf-bet" id="cfP2Bet">—</div>
+      </div>
+    </div>
+    <div id="cfModalBetRow" style="margin-bottom:10px;">
+      <div class="form-group"><div class="form-label">YOUR BET TO JOIN</div><input type="number" id="cfJoinBet" value="100" min="10"></div>
+    </div>
+    <button class="btn" id="cfModalBtn" onclick="joinCoinflip()" style="width:100%;padding:12px;font-size:1.1rem;margin-bottom:8px;">JOIN FLIP</button>
+    <div class="cf-result-banner" id="cfModalResult"></div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div id="notifs"></div>
+
+<script>
+// =============================================
+// CONFIG & STATE
+// =============================================
+let balance = parseInt(localStorage.getItem('ks_bal')) || 5000;
+let stats = JSON.parse(localStorage.getItem('ks_stats') || '{"w":0,"g":0,"wag":0,"prof":0}');
+let cfg = {
+  traffic: 7, chatRate: 5, cfRate: 6, roulBots: 20, jpBots: 12, crashBots: 15,
+  onlineBase: 1247, flux: 4, houseEdge: 5, freeAmt: 1000
+};
+
+const BOTS = ['xX_HeadShot_Xx','fr0sty','clutchmaster','snipequeen','nadeking','ak47god','recoilking','one_tapper','wallbanger','eco_warrior','headhunter99','rushb_only','awper_hand','glock18god','flashmaster','smokescreen','knifeonlylol','fakeflagging','hacusations','headshotking','spray_n_pray','rifler_pro','awp_misser','deagle_god','molotov_man','flashbanger','lurker99','entry_frag','supportmain','igl_toxic'];
+const BOT_COLORS = ['#ff6b1a','#3d8ef0','#ffd700','#2ecc71','#9b59b6','#e53e3e','#00bcd4','#ff69b4','#8bc34a','#ff9800','#e91e63','#03a9f4','#cddc39','#ff5722'];
+const SKINS = [
+  {name:'AK-47 | Redline',rarity:'classified',val:180,icon:'🔫'},
+  {name:'M4A4 | Howl',rarity:'covert',val:2400,icon:'🔫'},
+  {name:'AWP | Dragon Lore',rarity:'covert',val:4500,icon:'🎯'},
+  {name:'Karambit | Fade',rarity:'covert',val:800,icon:'🔪'},
+  {name:'Desert Eagle | Blaze',rarity:'restricted',val:320,icon:'🔫'},
+  {name:'M4A1-S | Hyper Beast',rarity:'classified',val:95,icon:'🔫'},
+  {name:'Glock | Fade',rarity:'restricted',val:280,icon:'🔫'},
+  {name:'USP-S | Kill Confirmed',rarity:'classified',val:140,icon:'🔫'},
+  {name:'Butterfly | Tiger Tooth',rarity:'covert',val:1200,icon:'🔪'},
+  {name:'StatTrak AK | Fire Serpent',rarity:'covert',val:3200,icon:'🔫'},
+  {name:'Galil | Cerberus',rarity:'mil-spec',val:18,icon:'🔫'},
+  {name:'FAMAS | Afterimage',rarity:'restricted',val:45,icon:'🔫'},
+  {name:'MP9 | Wild Lily',rarity:'classified',val:220,icon:'🔫'},
+  {name:'Flip | Doppler',rarity:'covert',val:320,icon:'🔪'},
+  {name:'P250 | Asiimov',rarity:'classified',val:65,icon:'🔫'},
+  {name:'Five-SeveN | Hyper Beast',rarity:'classified',val:85,icon:'🔫'},
+];
+const CHAT_MSGS = [
+  'LETS GOOO','gg','lol rip','WTF how','ez money','rigged lmao','wp wp','noooo','crash when?','green pls','all in red',
+  'LETS GOOO 🔥','gg ez','rip bozo','who is cracked today','im up 50k','down bad','one more spin','cashout early trust','$$$',
+  'this site is insane','someone trade me','can i get free coins','red red red','double up or nothing','last bet i swear',
+  'im scared to cashout','GO GREEN','BLACKKK','who just won jackpot??','gg to whoever won that','insane crash point lol',
+  'bro that green hit different','im crying','all in every time','statistics say red is due','thats actually crazy',
+];
+const CHAT_REACTIONS = ['🔥','💀','😭','🚀','💯','🤑','😤','👑','💸','🎉','😱','🙏'];
+const WIN_PHRASES = ['LETS GOOO 🔥🔥🔥','EZ MONEY BABY','TOLD YOU SO 💸','GET RICH OR TRY AGAIN','WINNING STREAK 🏆'];
+const LOSE_PHRASES = ['rip 💀','thats rough buddy','gg no re','back to farming coins','next one fr'];
+
+// roulette sequence
+const R_SEQ = [0,11,5,10,6,9,7,8,1,14,2,13,3,12,4,1,5,0,11,6,10,7,9,8,4,13,2,12,3,14];
+function rCol(n){return n===0?'green':n<=7?'red':'black';}
+
+// state
+let rouletteSel = null;
+let rCountdown = 30;
+let rCountInterval = null;
+let rSpinning = false;
+let rBetPlaced = false;
+let rBets = {red:{total:0,count:0},black:{total:0,count:0},green:{total:0,count:0}};
+let rHistory = [];
+
+let jpPlayers = [];
+let jpTimer = 30;
+let jpTimerInterval = null;
+
+let crashState = 'idle';
+let crashMult = 1.0;
+let crashTarget = 1.0;
+let crashInterval = null;
+let crashBetAmt = 0;
+let crashBetPlaced = false;
+let crashCashedOut = false;
+let crashPoints = [];
+let crashCtx = null;
+let crashHistory = [];
+let crashLiveBets = [];
+
+let coinflipGames = [];
+let activeCfGame = null;
+let cfIdCounter = 0;
+
+let lbData = [];
+
+// =============================================
+// UTILS
+// =============================================
+function save(){localStorage.setItem('ks_bal',balance);localStorage.setItem('ks_stats',JSON.stringify(stats));}
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function fmtN(n){return n.toLocaleString();}
+function bot(){return pick(BOTS);}
+function botCol(){return pick(BOT_COLORS);}
+
+function notif(msg,type=''){
+  const el=document.createElement('div');el.className='notif '+(type||'');el.textContent=msg;
+  document.getElementById('notifs').prepend(el);
+  setTimeout(()=>el.style.opacity='0',2800);setTimeout(()=>el.remove(),3100);
+}
+function setQ(id,v){document.getElementById(id).value=v;}
+function halfQ(id){const e=document.getElementById(id);e.value=Math.max(10,Math.floor(+e.value/2));}
+function dblQ(id){const e=document.getElementById(id);e.value=Math.min(balance,+e.value*2);}
+function maxQ(id){document.getElementById(id).value=balance;}
+function getBet(id){
+  const v=parseInt(document.getElementById(id).value)||0;
+  if(v<10){notif('Min bet is 10!');return 0;}
+  if(v>balance){notif('Not enough coins!');return 0;}
+  return v;
+}
+function freeCoins(){
+  const amt=parseInt(document.getElementById('sFreeCoins')?.value)||cfg.freeAmt;
+  balance+=amt;updateUI();notif('🎁 +'+fmtN(amt)+' coins!','win');
+}
+function updateUI(){
+  document.getElementById('balDisp').textContent=fmtN(balance);save();
+  renderStats();
+}
+
+function renderStats(){
+  const wr=stats.g>0?Math.round(stats.w/stats.g*100):0;
+  const pfx=stats.prof>=0?'+':'';
+  const html=`
+    <div class="stat-pill"><div class="stat-pill-label">Balance</div><div class="stat-pill-val">🪙 ${fmtN(balance)}</div></div>
+    <div class="stat-pill"><div class="stat-pill-label">Wagered</div><div class="stat-pill-val">🪙 ${fmtN(stats.wag)}</div></div>
+    <div class="stat-pill"><div class="stat-pill-label">Net Profit</div><div class="stat-pill-val ${stats.prof>=0?'pos':'neg'}">🪙 ${pfx}${fmtN(stats.prof)}</div></div>
+    <div class="stat-pill"><div class="stat-pill-label">Games</div><div class="stat-pill-val">${stats.g}</div></div>
+    <div class="stat-pill"><div class="stat-pill-label">Win Rate</div><div class="stat-pill-val ${wr>=50?'pos':'neg'}">${stats.g>0?wr+'%':'—'}</div></div>
+  `;
+  ['statsStrip','statsStripR'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=html;});
+}
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  const pg=document.getElementById('page-'+name);if(pg)pg.classList.add('active');
+  const tb=document.getElementById('tab-'+name);if(tb)tb.classList.add('active');
+  if(name==='trades')genTrades();
+  if(name==='leaderboard')renderLeaderboard();
+}
+
+// =============================================
+// ONLINE COUNT FLUCTUATION
+// =============================================
+let onlineVal = 1247;
+setInterval(()=>{
+  const base=parseInt(document.getElementById('sOnline')?.value)||cfg.onlineBase;
+  const flux=parseInt(document.getElementById('sFlux')?.value)||cfg.flux;
+  onlineVal=base+rnd(-flux*20,flux*20);
+  document.getElementById('onlineCount').textContent=fmtN(onlineVal);
+  document.getElementById('chatOnline').textContent=rnd(Math.floor(onlineVal*.1),Math.floor(onlineVal*.2))+' online';
+},3000);
+
+// =============================================
+// TICKER
+// =============================================
+function buildTicker(){
+  const items=[];
+  for(let i=0;i<40;i++){
+    const b=bot(),amt=rnd(50,5000),win=Math.random()>.45,game=pick(['Coinflip','Roulette','Jackpot','Crash']);
+    items.push(`<div class="tick-item ${win?'tick-win':'tick-lose'}">👤 ${b} ${win?'won':'lost'} 🪙${fmtN(amt)} on ${game}</div>`);
+  }
+  const inner=document.getElementById('tickerInner');
+  const full=items.join('')+items.join('');
+  inner.innerHTML=full;
+}
+buildTicker();
+setInterval(buildTicker,60000);
+
+// =============================================
+// CHAT SYSTEM
+// =============================================
+const chatBox = document.getElementById('chatBox');
+function addChat(name,text,type='bot'){
+  const el=document.createElement('div');el.className='chat-msg '+type;
+  el.innerHTML=`<span class="cm-name" style="color:${type==='self'?'var(--yellow)':type==='system'?'var(--orange)':botCol()}">${name}:</span><span class="cm-text">${text}</span>`;
+  chatBox.appendChild(el);
+  if(chatBox.children.length>120){chatBox.children[0].remove();}
+  chatBox.scrollTop=chatBox.scrollHeight;
+}
+function sendChat(){
+  const inp=document.getElementById('chatInput');const val=inp.value.trim();if(!val)return;
+  addChat('You',val,'self');inp.value='';
+  setTimeout(()=>{
+    if(Math.random()<.6)addChat(bot(),pick(CHAT_MSGS),'bot');
+  },rnd(800,2500));
+}
+// AI chat loop
+function startChatLoop(){
+  const fire=()=>{
+    const rate=parseInt(document.getElementById('sChatRate')?.value)||cfg.chatRate;
+    const delay=Math.max(500,rnd(1500,8000-rate*600));
+    setTimeout(()=>{
+      const r=Math.random();
+      if(r<.08)addChat(bot(),pick(WIN_PHRASES)+' 🪙'+fmtN(rnd(100,5000)),'win-msg');
+      else if(r<.12)addChat(bot(),pick(LOSE_PHRASES),'bot');
+      else addChat(bot(),pick(CHAT_MSGS)+(Math.random()<.3?' '+pick(CHAT_REACTIONS):''),'bot');
+      fire();
+    },delay);
+  };fire();
+}
+startChatLoop();
+// Seed initial chat
+for(let i=0;i<15;i++){setTimeout(()=>addChat(bot(),pick(CHAT_MSGS),'bot'),i*150);}
+
+// =============================================
+// COINFLIP SYSTEM
+// =============================================
+function createCoinflipGame(playerName,playerSide,betAmt,isPlayer=false){
+  const id=++cfIdCounter;
+  const game={id,p1:{name:playerName,side:playerSide,bet:betAmt,isPlayer},p2:null,status:'waiting',createdAt:Date.now()};
+  coinflipGames.unshift(game);
+  if(coinflipGames.length>60)coinflipGames.pop();
+  renderCfGames();
+  return game;
+}
+function createCoinflip(){
+  const bet=getBet('cfBetAmt');if(!bet)return;
+  const side=document.getElementById('cfSide').value;
+  balance-=bet;stats.wag+=bet;stats.g++;updateUI();
+  const game=createCoinflipGame('You',side,bet,true);
+  notif('Coinflip created! Waiting for opponent...','info');
+  // Bot auto-joins after short delay
+  const delay=rnd(1500,5000);
+  setTimeout(()=>{
+    if(game.status==='waiting'){
+      const botName=bot();const botSide=side==='ct'?'t':'ct';
+      game.p2={name:botName,side:botSide,bet};
+      game.status='resolving';
+      renderCfGames();
+      resolveCoinflip(game);
+    }
+  },delay);
+}
+function resolveCoinflip(game){
+  const playerWins=Math.random()>.5;
+  game.status=playerWins?'player_win':'bot_win';
+  game.winner=playerWins?game.p1.name:game.p2.name;
+  if(game.p1.isPlayer){
+    if(playerWins){
+      balance+=game.p1.bet*2;stats.w++;stats.prof+=game.p1.bet;
+      notif('🎉 You won the coinflip! +🪙'+fmtN(game.p1.bet),'win');
+      addChat('SYSTEM','🎉 YOU won a 🪙'+fmtN(game.p1.bet)+' coinflip against '+game.p2.name+'!','system');
+    } else {
+      stats.prof-=game.p1.bet;
+      notif('💀 Lost the coinflip. -🪙'+fmtN(game.p1.bet),'lose');
+    }
+    updateUI();
+  }
+  setTimeout(()=>{
+    coinflipGames=coinflipGames.filter(g=>g.id!==game.id);
+    renderCfGames();
+  },8000);
+}
+function renderCfGames(){
+  const el=document.getElementById('cfGamesList');
+  const side=document.getElementById('cfSidebarList');
+  document.getElementById('cf-count').textContent=coinflipGames.filter(g=>g.status==='waiting').length+' waiting';
+  document.getElementById('cf-notif').textContent=coinflipGames.length;
+  let html='',shtml='';
+  coinflipGames.slice(0,30).forEach(g=>{
+    const p1col=g.p1.side==='ct'?'cf-ct':'cf-t';
+    const p2col=g.p2?g.p2.side==='ct'?'cf-ct':'cf-t':'cf-t';
+    const p2name=g.p2?g.p2.name:'???';
+    const isWaiting=g.status==='waiting';
+    const isLive=g.status==='resolving';
+    const myGame=g.p1.isPlayer||g.p2?.isPlayer;
+    const statusBadge=isWaiting?'<span class="cf-badge cf-badge-waiting">WAITING</span>':isLive?'<span class="cf-badge cf-badge-live">LIVE</span>':'';
+    const canJoin=isWaiting&&!myGame&&!g.p1.isPlayer;
+    html+=`<div class="cf-card ${myGame?'my-game':''}" onclick="${canJoin?`openCfModal(${g.id})`:''}" style="${canJoin?'':'cursor:default'}">
+      <div class="cf-avatar ${p1col}">${g.p1.name.slice(0,2).toUpperCase()}</div>
+      <div class="cf-info">
+        <div class="cf-names">${g.p1.name} <span style="color:var(--text3)">vs</span> ${p2name}</div>
+        <div class="cf-bet">🪙 ${fmtN(g.p1.bet)} · <span class="tag tag-${g.p1.side}">${g.p1.side.toUpperCase()}</span></div>
+      </div>
+      ${statusBadge}
+      ${canJoin?'<button class="btn btn-sm cf-join-btn" onclick="event.stopPropagation();openCfModal('+g.id+')">JOIN</button>':''}
+    </div>`;
+    shtml+=`<div class="cf-card" style="padding:8px 10px;margin-bottom:5px;cursor:${canJoin?'pointer':'default'}" onclick="${canJoin?`openCfModal(${g.id})`:''}" >
+      <div class="cf-avatar ${p1col}" style="width:30px;height:30px;font-size:.8rem;">${g.p1.name.slice(0,2).toUpperCase()}</div>
+      <div class="cf-info"><div class="cf-names" style="font-size:.8rem;">${g.p1.name}</div><div class="cf-bet" style="font-size:.75rem;">🪙${fmtN(g.p1.bet)}</div></div>
+      ${statusBadge}
+    </div>`;
+  });
+  el.innerHTML=html||'<div style="color:var(--text3);text-align:center;padding:20px;font-size:.9rem;">No active coinflips</div>';
+  side.innerHTML=shtml;
+}
+
+// Coinflip modal
+let currentCfGameId=null;
+function openCfModal(id){
+  const game=coinflipGames.find(g=>g.id===id);if(!game||game.status!=='waiting')return;
+  currentCfGameId=id;
+  document.getElementById('cfP1Name').textContent=game.p1.name;
+  document.getElementById('cfP1Av').textContent=game.p1.name.slice(0,2).toUpperCase();
+  document.getElementById('cfP1Av').className='cf-avatar '+(game.p1.side==='ct'?'cf-ct':'cf-t');
+  document.getElementById('cfP1Bet').textContent='🪙 '+fmtN(game.p1.bet);
+  document.getElementById('cfP2Name').textContent='You';
+  document.getElementById('cfP2Av').textContent='YOU';
+  document.getElementById('cfP2Bet').textContent='🪙 '+fmtN(game.p1.bet);
+  document.getElementById('cfJoinBet').value=game.p1.bet;
+  document.getElementById('cfModalResult').className='cf-result-banner';
+  document.getElementById('cfModalBtn').disabled=false;
+  document.getElementById('cfModalBtn').textContent='JOIN FLIP';
+  document.getElementById('cfModalBetRow').style.display='block';
+  document.getElementById('cf-modal').classList.add('open');
+}
+function closeCfModal(){document.getElementById('cf-modal').classList.remove('open');}
+function joinCoinflip(){
+  const game=coinflipGames.find(g=>g.id===currentCfGameId);if(!game)return;
+  const bet=game.p1.bet;
+  if(bet>balance){notif('Not enough coins!');return;}
+  balance-=bet;stats.wag+=bet;stats.g++;updateUI();
+  game.p2={name:'You',side:game.p1.side==='ct'?'t':'ct',bet,isPlayer:true};
+  game.status='resolving';
+  document.getElementById('cfModalBtn').disabled=true;
+  document.getElementById('cfModalBetRow').style.display='none';
+  // Animate coin
+  const coin=document.getElementById('cfCoin');
+  coin.classList.remove('flipping');void coin.offsetWidth;coin.classList.add('flipping');
+  setTimeout(()=>{
+    const win=Math.random()>.5;
+    coin.classList.remove('flipping');
+    coin.style.transform=win?'rotateY(0deg)':'rotateY(180deg)';
+    const banner=document.getElementById('cfModalResult');
+    if(win){
+      balance+=bet*2;stats.w++;stats.prof+=bet;
+      banner.textContent='🎉 YOU WIN! +🪙'+fmtN(bet);banner.className='cf-result-banner win visible';
+      notif('🎉 Coinflip win! +🪙'+fmtN(bet),'win');
+    } else {
+      stats.prof-=bet;
+      banner.textContent='💀 YOU LOSE! -🪙'+fmtN(bet);banner.className='cf-result-banner lose visible';
+      notif('💀 Coinflip loss.','lose');
+    }
+    updateUI();
+    setTimeout(closeCfModal,3000);
+    coinflipGames=coinflipGames.filter(g=>g.id!==currentCfGameId);
+    renderCfGames();
+  },2000);
+}
+
+// AI coinflip generator
+function genAiCoinflip(){
+  const rate=parseInt(document.getElementById('sCfRate')?.value)||cfg.cfRate;
+  const p1=bot(),side=pick(['ct','t']),bet=[50,100,150,200,300,500,750,1000,1500,2000,3000][Math.floor(Math.random()*11)];
+  const game=createCoinflipGame(p1,side,bet,false);
+  addChat(p1,'just created a 🪙'+fmtN(bet)+' coinflip','bot');
+  // auto-resolve with another bot after delay
+  setTimeout(()=>{
+    if(game.status==='waiting'){
+      game.p2={name:bot(),side:side==='ct'?'t':'ct',bet};
+      game.status='resolving';renderCfGames();
+      setTimeout(()=>{
+        game.status='done';
+        const w=pick([game.p1.name,game.p2.name]);
+        addChat('SYSTEM',`${w} won 🪙${fmtN(bet*2)} coinflip`,'system');
+        setTimeout(()=>{coinflipGames=coinflipGames.filter(g=>g.id!==game.id);renderCfGames();},5000);
+      },2000);
+    }
+  },rnd(1000,4000));
+}
+function scheduleAiCf(){
+  const rate=parseInt(document.getElementById('sCfRate')?.value)||cfg.cfRate;
+  const delay=Math.max(400,rnd(500,4000-rate*300));
+  setTimeout(()=>{genAiCoinflip();scheduleAiCf();},delay);
+}
+scheduleAiCf();
+
+// =============================================
+// ROULETTE
+// =============================================
+(function initRoulette(){
+  const track=document.getElementById('rTrack');
+  for(let r=0;r<6;r++)R_SEQ.forEach(n=>{const c=document.createElement('div');c.className='r-cell '+rCol(n);c.textContent=n;track.appendChild(c);});
+  track.style.transform='translateX(0)';
+})();
+
+function selRoulette(side){
+  rouletteSel=side;
+  ['red','black','green'].forEach(s=>{
+    const el=document.getElementById('rb'+s.charAt(0).toUpperCase()+s.slice(1));
+    el.classList.remove('sel-red','sel-black','sel-green');
+  });
+  document.getElementById('rb'+side.charAt(0).toUpperCase()+side.slice(1)).classList.add('sel-'+side);
+}
+
+function placeRouletteBet(){
+  if(rSpinning){notif('Round in progress!');return;}
+  if(!rouletteSel){notif('Pick a color first!');return;}
+  const bet=getBet('rBet');if(!bet)return;
+  balance-=bet;stats.wag+=bet;stats.g++;updateUI();
+  rBets[rouletteSel].total+=bet;rBets[rouletteSel].count++;
+  rBetPlaced=true;updateRoulettePools();
+  notif('Bet placed on '+rouletteSel.toUpperCase()+'!','info');
+}
+
+function updateRoulettePools(){
+  ['red','black','green'].forEach(s=>{
+    document.getElementById('rPool'+s.charAt(0).toUpperCase()+s.slice(1)).textContent=
+      `🪙 ${fmtN(rBets[s].total)} · ${rBets[s].count} bets`;
+  });
+}
+
+// AI roulette bets feed
+function addAiBet(){
+  const n=bot(),s=pick(['red','red','red','black','black','black','green']),amt=rnd(50,3000);
+  rBets[s].total+=amt;rBets[s].count++;
+  updateRoulettePools();
+  const feed=document.getElementById('aiBetsFeed');
+  const item=document.createElement('div');item.className='ai-bet-item';
+  item.innerHTML=`<span class="ai-bet-name ai-bet-side-${s[0]}" style="color:${s==='red'?'var(--red2)':s==='green'?'var(--green2)':'var(--text2)'}">${n}</span><span class="tag tag-${s==='red'?'red':s==='green'?'green':'ct'}">${s.toUpperCase()}</span><span class="ai-bet-amt">🪙 ${fmtN(amt)}</span>`;
+  feed.prepend(item);
+  if(feed.children.length>40)feed.lastElementChild.remove();
+}
+
+function startRoulette(){
+  rCountdown=30;rBets={red:{total:0,count:0},black:{total:0,count:0},green:{total:0,count:0}};
+  rBetPlaced=false;rouletteSel=null;
+  ['red','black','green'].forEach(s=>{document.getElementById('rb'+s.charAt(0).toUpperCase()+s.slice(1)).classList.remove('sel-red','sel-black','sel-green');});
+  updateRoulettePools();
+  document.getElementById('aiBetsFeed').innerHTML='';
+  document.getElementById('rResult').className='result-flash';
+  document.getElementById('rBetBtn').disabled=false;
+
+  // Seed some AI bets immediately
+  const numBots=parseInt(document.getElementById('sRoulBots')?.value)||cfg.roulBots;
+  for(let i=0;i<Math.floor(numBots*.3);i++)setTimeout(()=>addAiBet(),rnd(200,2000));
+
+  rCountInterval=setInterval(()=>{
+    rCountdown--;
+    const el=document.getElementById('rCountdown');
+    el.textContent=rCountdown;
+    el.className='r-countdown-num '+(rCountdown<=5?'urgent':'normal');
+
+    // More AI bets trickle in during countdown
+    const rate=parseInt(document.getElementById('sCfRate')?.value)||cfg.cfRate;
+    if(rCountdown>0&&Math.random()<rate*.04)addAiBet();
+
+    if(rCountdown<=0){
+      clearInterval(rCountInterval);
+      spinRoulette();
+    }
+  },1000);
+}
+
+function spinRoulette(){
+  rSpinning=true;
+  document.getElementById('rBetBtn').disabled=true;
+  const rIdx=Math.floor(Math.random()*R_SEQ.length);
+  const rNum=R_SEQ[rIdx];const resultCol=rCol(rNum);
+  const cellW=71,trackLen=R_SEQ.length;
+  const target=trackLen*3+rIdx,finalX=-(target-5)*cellW;
+  const track=document.getElementById('rTrack');
+  track.style.transition='none';track.style.transform='translateX(0)';void track.offsetWidth;
+  track.style.transition='transform 4s cubic-bezier(.04,.8,.25,1)';
+  track.style.transform=`translateX(${finalX}px)`;
+  setTimeout(()=>{
+    const el=document.getElementById('rResult');
+    if(rBetPlaced&&rouletteSel){
+      const win=rouletteSel===resultCol;
+      const mult=rouletteSel==='green'?14:2;
+      if(win){
+        const profit=getBetRoulette()*(mult-1);
+        balance+=getBetRoulette()*mult;stats.w++;stats.prof+=getBetRoulette()*(mult-1);
+        el.textContent=`🎉 ${resultCol.toUpperCase()} ${rNum}! +🪙${fmtN(getBetRoulette()*(mult-1))}`;
+        el.className='result-flash win visible';
+        notif(`🎉 Roulette ${resultCol}! +🪙${fmtN(getBetRoulette()*(mult-1))}`,'win');
+        addChat('SYSTEM',`You won 🪙${fmtN(getBetRoulette()*(mult-1))} on roulette ${resultCol.toUpperCase()}!`,'system');
+      } else {
+        stats.prof-=getBetRoulette();
+        el.textContent=`💀 ${resultCol.toUpperCase()} ${rNum}. Better luck!`;
+        el.className='result-flash lose visible';
+        notif('💀 Roulette loss.','lose');
+      }
+      updateUI();
+    }
+    // History dot
+    const dot={col:resultCol,num:rNum};
+    rHistory.unshift(dot);if(rHistory.length>30)rHistory.pop();
+    const hist=document.getElementById('rHistory');hist.innerHTML='';
+    rHistory.forEach(d=>{
+      const de=document.createElement('div');de.className='c-dot '+(d.col==='green'?'high':d.col==='red'?'low':'mid');
+      de.textContent=d.num;
+      de.style.background=d.col==='red'?'rgba(229,62,62,.15)':d.col==='green'?'rgba(46,204,113,.15)':'rgba(30,36,53,.8)';
+      de.style.color=d.col==='red'?'var(--red2)':d.col==='green'?'var(--green2)':'var(--text2)';
+      hist.appendChild(de);
+    });
+    // AI win chat
+    const botWinName=bot();
+    addChat(botWinName,`${resultCol.toUpperCase()} hit!! ${pick(WIN_PHRASES)}`,'win-msg');
+    track.style.transition='none';track.style.transform='translateX(0)';
+    rSpinning=false;
+    setTimeout(startRoulette,3000);
+  },4500);
+}
+let _rBetCache=0;
+function getBetRoulette(){return _rBetCache||parseInt(document.getElementById('rBet').value)||100;}
+document.getElementById('rBet').addEventListener('input',e=>_rBetCache=parseInt(e.target.value)||0);
+startRoulette();
+
+// =============================================
+// JACKPOT
+// =============================================
+function renderJpBar(){
+  const bar=document.getElementById('jpBar');
+  const total=jpPlayers.reduce((s,p)=>s+p.bet,0);
+  bar.innerHTML='';
+  if(!total){bar.innerHTML='<div class="jp-seg" style="width:100%;background:#252d3d;color:#3a4a60">Waiting for players...</div>';return;}
+  jpPlayers.forEach(p=>{
+    const pct=p.bet/total*100;if(pct<.5)return;
+    const seg=document.createElement('div');seg.className='jp-seg';
+    seg.style.width=pct+'%';seg.style.background=p.col+'22';seg.style.color=p.col;
+    seg.style.borderRight='1px solid '+p.col+'44';
+    if(pct>6)seg.textContent=p.name.slice(0,8);
+    bar.appendChild(seg);
+  });
+}
+function renderJpPlayers(){
+  const total=jpPlayers.reduce((s,p)=>s+p.bet,0);
+  const grid=document.getElementById('jpPlayers');grid.innerHTML='';
+  jpPlayers.forEach(p=>{
+    const pct=total>0?Math.round(p.bet/total*100):0;
+    grid.innerHTML+=`<div class="jp-player-card">
+      <div class="jp-p-avatar" style="background:${p.col}22;color:${p.col}">${p.name.slice(0,2).toUpperCase()}</div>
+      <div style="flex:1;min-width:0"><div class="jp-p-name">${p.name}</div><div class="jp-p-bet">🪙 ${fmtN(p.bet)}</div></div>
+      <div class="jp-p-pct" style="color:${p.col}">${pct}%</div>
+    </div>`;
+  });
+  document.getElementById('jpPot').textContent=fmtN(total);
+}
+function joinJackpot(){
+  const bet=getBet('jpBet');if(!bet)return;
+  const ex=jpPlayers.find(p=>p.isPlayer);
+  if(ex)ex.bet+=bet;else jpPlayers.push({name:'You',bet,col:'#ffd700',isPlayer:true});
+  balance-=bet;stats.wag+=bet;stats.g++;updateUI();
+  renderJpPlayers();renderJpBar();
+  notif('Joined jackpot with 🪙'+fmtN(bet),'info');
+}
+function addBotToJp(){
+  const n=bot();if(jpPlayers.find(p=>p.name===n))return;
+  const bet=pick([50,100,150,200,300,500,750,1000,1500,2000,2500]);
+  jpPlayers.push({name:n,bet,col:botCol()});
+  renderJpPlayers();renderJpBar();
+  addChat(n,'just entered jackpot for 🪙'+fmtN(bet),'bot');
+}
+function drawJackpot(){
+  const numBots=parseInt(document.getElementById('sJpBots')?.value)||cfg.jpBots;
+  while(jpPlayers.length<Math.max(3,numBots*.3+2))addBotToJp();
+  const total=jpPlayers.reduce((s,p)=>s+p.bet,0);
+  let r=Math.random()*total,acc=0,winner=null;
+  for(const p of jpPlayers){acc+=p.bet;if(r<=acc){winner=p;break;}}
+  if(!winner)winner=jpPlayers[jpPlayers.length-1];
+  const el=document.getElementById('jpResult');
+  if(winner.isPlayer){
+    balance+=total;stats.w++;stats.prof+=total-winner.bet;
+    el.textContent='🏆 YOU WON 🪙'+fmtN(total)+'!';el.className='result-flash win visible';
+    notif('🏆 JACKPOT WIN! +🪙'+fmtN(total),'win');
+    addChat('SYSTEM','🏆 YOU just won the jackpot worth 🪙'+fmtN(total)+'!!','system');
+  } else {
+    const pe=jpPlayers.find(p=>p.isPlayer);if(pe)stats.prof-=pe.bet;
+    el.textContent=winner.name+' won 🪙'+fmtN(total);el.className='result-flash lose visible';
+    addChat('SYSTEM',winner.name+' won jackpot 🪙'+fmtN(total),'system');
+    addChat(winner.name,pick(WIN_PHRASES),'win-msg');
+    notif(winner.name+' won jackpot. Better luck!','lose');
+  }
+  updateUI();
+  jpPlayers=[];setTimeout(()=>{el.className='result-flash';},4000);
+}
+function startJpTimer(){
+  jpTimer=30;
+  const numBots=parseInt(document.getElementById('sJpBots')?.value)||cfg.jpBots;
+  for(let i=0;i<numBots;i++)setTimeout(()=>addBotToJp(),rnd(500,25000));
+  jpTimerInterval=setInterval(()=>{
+    jpTimer--;
+    document.getElementById('jpTimer').textContent='Drawing in '+jpTimer+'s';
+    if(jpTimer<=0){clearInterval(jpTimerInterval);drawJackpot();setTimeout(startJpTimer,3000);}
+  },1000);
+}
+startJpTimer();
+
+// =============================================
+// CRASH
+// =============================================
+crashCtx=document.getElementById('cg').getContext('2d');
+function drawCrash(){
+  const c=document.getElementById('cg'),W=c.width,H=c.height;
+  crashCtx.clearRect(0,0,W,H);
+  crashCtx.fillStyle='#141720';crashCtx.fillRect(0,0,W,H);
+  crashCtx.strokeStyle='#252d3d';crashCtx.lineWidth=.5;
+  for(let x=0;x<W;x+=50){crashCtx.beginPath();crashCtx.moveTo(x,0);crashCtx.lineTo(x,H);crashCtx.stroke();}
+  for(let y=0;y<H;y+=40){crashCtx.beginPath();crashCtx.moveTo(0,y);crashCtx.lineTo(W,y);crashCtx.stroke();}
+  if(crashPoints.length<2)return;
+  const mT=crashPoints.length,mM=Math.max(...crashPoints,2);
+  crashCtx.beginPath();
+  crashCtx.strokeStyle=crashState==='crashed'?'#e53e3e':'#2ecc71';
+  crashCtx.lineWidth=2.5;crashCtx.shadowColor=crashState==='crashed'?'#e53e3e':'#2ecc71';crashCtx.shadowBlur=8;
+  crashPoints.forEach((m,i)=>{const x=(i/(mT-1||1))*W,y=H-((m-1)/(mM-1||1))*(H-24)-12;i===0?crashCtx.moveTo(x,y):crashCtx.lineTo(x,y);});
+  crashCtx.stroke();crashCtx.shadowBlur=0;
+  crashCtx.lineTo((crashPoints.length-1)/(mT-1||1)*W,H);crashCtx.lineTo(0,H);
+  crashCtx.fillStyle=crashState==='crashed'?'rgba(229,62,62,.06)':'rgba(46,204,113,.06)';crashCtx.fill();
+}
+function genCrashPt(){
+  const r=Math.random();
+  if(r<.33)return 1+Math.random()*.5;
+  if(r<.60)return 1.5+Math.random()*1.2;
+  if(r<.80)return 2.7+Math.random()*2.5;
+  if(r<.92)return 5.2+Math.random()*7;
+  if(r<.97)return 12+Math.random()*25;
+  return 38+Math.random()*120;
+}
+function genCrashBots(){
+  const num=parseInt(document.getElementById('sCrashBots')?.value)||cfg.crashBots;
+  crashLiveBets=[];
+  for(let i=0;i<num;i++){
+    const n=bot(),bet=rnd(20,2000),autoCo=(Math.random()<.7)?+(Math.random()*8+1.2).toFixed(2):null;
+    crashLiveBets.push({name:n,bet,autoCo,status:'waiting',cashout:null});
+  }
+}
+function renderCrashBets(){
+  const el=document.getElementById('crashLiveBets');el.innerHTML='';
+  const sorted=[...crashLiveBets].sort((a,b)=>b.bet-a.bet);
+  sorted.slice(0,20).forEach(b=>{
+    const s=b.status==='cashed'?'cashed':b.status==='lost'?'lost':'waiting';
+    const sv=b.status==='cashed'?`✅ ${b.cashout?.toFixed(2)}×`:b.status==='lost'?'💀':b.autoCo?`auto @ ${b.autoCo}×`:'in-game';
+    el.innerHTML+=`<div class="crash-live-bet-item"><span class="clb-name">${b.name}</span><span class="clb-bet">🪙${fmtN(b.bet)}</span><span class="clb-status ${s}">${sv}</span></div>`;
+  });
+}
+function placeCrashBet(){
+  if(crashState!=='idle'){notif('Wait for next round!');return;}
+  const bet=getBet('crashBet');if(!bet)return;
+  crashBetAmt=bet;crashBetPlaced=true;crashCashedOut=false;
+  balance-=bet;stats.wag+=bet;stats.g++;updateUI();
+  document.getElementById('crashBetBtn').disabled=true;
+  document.getElementById('crashStatus').textContent='Bet placed 🪙'+fmtN(bet);
+  notif('Crash bet placed!','info');
+  startCrash();
+}
+function doCashout(){
+  if(!crashBetPlaced||crashCashedOut||crashState!=='running')return;
+  crashCashedOut=true;const win=Math.floor(crashBetAmt*crashMult);
+  balance+=win;stats.w++;stats.prof+=win-crashBetAmt;updateUI();
+  document.getElementById('cashoutBtn').disabled=true;
+  document.getElementById('crashStatus').textContent='💰 Cashed out '+crashMult.toFixed(2)+'× +🪙'+fmtN(win);
+  notif('💰 Cashed out '+crashMult.toFixed(2)+'×! +🪙'+fmtN(win),'win');
+}
+function startCrash(){
+  crashState='running';crashMult=1.0;crashPoints=[1.0];crashTarget=genCrashPt();
+  document.getElementById('cashoutBtn').disabled=!crashBetPlaced;
+  document.getElementById('crashMult').className='crash-mult safe';
+  genCrashBots();renderCrashBets();
+  let t=0;
+  crashInterval=setInterval(()=>{
+    t+=.05;crashMult=Math.round(Math.pow(1.063,t*10)*100)/100;crashPoints.push(crashMult);
+    const el=document.getElementById('crashMult');el.textContent=crashMult.toFixed(2)+'×';
+    if(crashMult>2.5)el.className='crash-mult danger';
+    // auto cashout user
+    const auto=parseFloat(document.getElementById('autoCO').value);
+    if(crashBetPlaced&&!crashCashedOut&&crashMult>=auto)doCashout();
+    // auto cashout bots
+    crashLiveBets.forEach(b=>{
+      if(b.status==='waiting'&&b.autoCo&&crashMult>=b.autoCo){
+        b.status='cashed';b.cashout=crashMult;
+        addChat(b.name,'cashed out at '+crashMult.toFixed(2)+'× 💸','win-msg');
+      }
+    });
+    renderCrashBets();
+    drawCrash();
+    if(crashMult>=crashTarget){clearInterval(crashInterval);doCrashEnd();}
+  },80);
+}
+function doCrashEnd(){
+  crashState='crashed';
+  const el=document.getElementById('crashMult');el.className='crash-mult crashed';
+  el.textContent='💥 @'+crashMult.toFixed(2)+'×';
+  document.getElementById('cashoutBtn').disabled=true;
+  drawCrash();
+  // mark remaining bots as lost
+  crashLiveBets.forEach(b=>{if(b.status==='waiting')b.status='lost';});
+  renderCrashBets();
+  if(crashBetPlaced&&!crashCashedOut){
+    stats.prof-=crashBetAmt;updateUI();
+    document.getElementById('crashStatus').textContent='💀 Crashed! Lost 🪙'+fmtN(crashBetAmt);
+    notif('💀 Crashed at '+crashMult.toFixed(2)+'×','lose');
+  }
+  const dot={val:crashMult,cls:crashMult<2?'low':crashMult<5?'mid':'high'};
+  crashHistory.unshift(dot);if(crashHistory.length>25)crashHistory.pop();
+  ['crashHist','crashHistPanel'].forEach(id=>{
+    const h=document.getElementById(id);if(!h)return;h.innerHTML='';
+    crashHistory.forEach(d=>{const de=document.createElement('div');de.className='c-dot '+d.cls;de.textContent=d.val.toFixed(2)+'×';h.appendChild(de);});
+  });
+  addChat(bot(),'crashed at '+crashMult.toFixed(2)+'× 💀','bot');
+  crashBetPlaced=false;crashBetAmt=0;
+  setTimeout(()=>{
+    crashState='idle';crashPoints=[];
+    document.getElementById('crashMult').textContent='1.00×';document.getElementById('crashMult').className='crash-mult safe';
+    document.getElementById('crashBetBtn').disabled=false;
+    document.getElementById('crashStatus').textContent='Place your bet!';
+    drawCrash();
+  },2800);
+}
+drawCrash();document.getElementById('crashStatus').textContent='Place your bet before launch!';
+
+// =============================================
+// TRADES
+// =============================================
+const RARITY_CLASS={covert:'rarity-cov',classified:'rarity-class',restricted:'rarity-res','mil-spec':'rarity-mil'};
+function randSkins(n){const out=[];for(let i=0;i<n;i++)out.push(pick(SKINS));return out;}
+function genTrades(){
+  const grid=document.getElementById('tradesGrid');
+  const count=rnd(8,20);
+  document.getElementById('tradeCount').textContent=count+' active trades';
+  let html='';
+  for(let i=0;i<count;i++){
+    const from=bot(),to=Math.random()>.3?bot():'Anyone';
+    const fromCol=botCol(),toCol=botCol();
+    const fromSkins=randSkins(rnd(1,3)),toSkins=randSkins(rnd(1,3));
+    const fromVal=fromSkins.reduce((s,sk)=>s+sk.val,0);
+    const toVal=toSkins.reduce((s,sk)=>s+sk.val,0);
+    const diff=toVal-fromVal;
+    html+=`<div class="trade-card">
+      <div class="trade-card-header">
+        <div class="trade-avatar" style="background:${fromCol}22;color:${fromCol}">${from.slice(0,2).toUpperCase()}</div>
+        <div><div class="trade-name">${from}</div><div class="trade-sub">offering ${fromSkins.length} item${fromSkins.length>1?'s':''} · 🪙${fmtN(fromVal)}</div></div>
+      </div>
+      <div class="trade-items">${fromSkins.map(s=>`<div class="trade-item ${RARITY_CLASS[s.rarity]||''}"><div>${s.icon}</div><div class="trade-item-name">${s.name.replace(' |',' |').split('|')[0]}</div><div class="trade-item-val">🪙${fmtN(s.val)}</div></div>`).join('')}</div>
+      <div class="trade-arrow">⇄</div>
+      <div class="trade-card-header" style="margin-top:6px;">
+        <div class="trade-avatar" style="background:${toCol}22;color:${toCol}">${to.slice(0,2).toUpperCase()}</div>
+        <div><div class="trade-name">${to}</div><div class="trade-sub">wants · 🪙${fmtN(toVal)}</div></div>
+      </div>
+      <div class="trade-items">${toSkins.map(s=>`<div class="trade-item ${RARITY_CLASS[s.rarity]||''}"><div>${s.icon}</div><div class="trade-item-name">${s.name.split('|')[0]}</div><div class="trade-item-val">🪙${fmtN(s.val)}</div></div>`).join('')}</div>
+      <div style="display:flex;gap:6px;margin-top:10px;justify-content:flex-end;">
+        <button class="btn btn-sm btn-ghost" onclick="notif('Trade offer sent!','info');this.textContent='Sent ✓';this.disabled=true;">Offer Trade</button>
+        <button class="btn btn-sm" onclick="notif('Accepted trade!','win');this.closest('.trade-card').style.opacity='.4';">Accept</button>
+      </div>
+    </div>`;
+  }
+  grid.innerHTML=html;
+}
+genTrades();
+setInterval(genTrades,25000);
+
+// =============================================
+// LEADERBOARD
+// =============================================
+function genLeaderboard(){
+  lbData=[];
+  for(let i=0;i<25;i++){
+    const n=i===0?'You':BOTS[i]||bot();
+    const g=rnd(50,2000),w=Math.round(g*(.35+Math.random()*.3));
+    const wag=rnd(5000,500000),prof=rnd(-wag*.3,wag*.4);
+    lbData.push({name:n,games:g,wins:w,losses:g-w,wag,prof,isPlayer:i===0});
+  }
+  lbData.sort((a,b)=>b.wag-a.wag);
+  // Override player with real stats
+  const pi=lbData.findIndex(l=>l.isPlayer);
+  if(pi>=0){lbData[pi].games=stats.g;lbData[pi].wins=stats.w;lbData[pi].wag=stats.wag;lbData[pi].prof=stats.prof;}
+}
+genLeaderboard();
+function renderLeaderboard(){
+  const bod=document.getElementById('lbBody');bod.innerHTML='';
+  lbData.forEach((p,i)=>{
+    const rankCol=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    bod.innerHTML+=`<tr style="${p.isPlayer?'background:rgba(255,107,26,.06);':''}border-bottom:1px solid rgba(37,45,61,.4)">
+      <td style="padding:10px 14px;"><span class="lb-rank ${rankCol}">${i===0?'👑':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</span></td>
+      <td style="padding:10px 14px;font-weight:700;${p.isPlayer?'color:var(--yellow)':''}">${p.name}${p.isPlayer?' (you)':''}</td>
+      <td style="padding:10px 14px;font-family:var(--font-m);font-size:.85rem;">${fmtN(p.games)}</td>
+      <td style="padding:10px 14px;font-family:var(--font-m);font-size:.85rem;"><span style="color:var(--green)">${fmtN(p.wins)}</span>/<span style="color:var(--red)">${fmtN(p.losses)}</span></td>
+      <td style="padding:10px 14px;font-family:var(--font-m);font-size:.85rem;color:var(--yellow);">🪙${fmtN(p.wag)}</td>
+      <td style="padding:10px 14px;font-family:var(--font-m);font-size:.85rem;color:${p.prof>=0?'var(--green)':'var(--red)'};">${p.prof>=0?'+':''}🪙${fmtN(Math.abs(p.prof))}</td>
+    </tr>`;
+  });
+}
+
+// =============================================
+// SETTINGS
+// =============================================
+function applySettings(){
+  cfg.traffic=parseInt(document.getElementById('sTraffic').value)||7;
+  cfg.chatRate=parseInt(document.getElementById('sChatRate').value)||5;
+  cfg.cfRate=parseInt(document.getElementById('sCfRate').value)||6;
+  cfg.roulBots=parseInt(document.getElementById('sRoulBots').value)||20;
+  cfg.jpBots=parseInt(document.getElementById('sJpBots').value)||12;
+  cfg.crashBots=parseInt(document.getElementById('sCrashBots').value)||15;
+  cfg.onlineBase=parseInt(document.getElementById('sOnline').value)||1247;
+  cfg.freeAmt=parseInt(document.getElementById('sFreeCoins').value)||1000;
+  notif('Settings applied!','info');
+}
+
+// =============================================
+// STARTUP
+// =============================================
+renderCfGames();renderStats();updateUI();
+// Seed leaderboard sidebar
+setInterval(renderLeaderboard,30000);
+
+// Seed chat
+setTimeout(()=>addChat('SYSTEM','🎉 Welcome to KILLSHOT.GG! All bets are in fun coins only.','system'),500);
+
+// Fluctuate notifs
+setInterval(()=>{
+  const rate=parseInt(document.getElementById('sCfRate')?.value)||cfg.cfRate;
+  if(Math.random()<rate*.012){
+    const n=bot(),amt=rnd(100,8000),game=pick(['Coinflip','Jackpot','Crash']);
+    addChat('SYSTEM',`${n} just won 🪙${fmtN(amt)} on ${game}!`,'system');
+  }
+},4000);
+</script>
+</body>
+</html>

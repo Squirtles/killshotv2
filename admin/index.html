@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>KILLSHOT.GG — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0b0d; --bg2:#111318; --bg3:#181c24; --panel:#1a1f2e; --border:#2a3040;
+    --orange:#ff6b1a; --yellow:#ffd700; --blue:#4a9eff; --green:#3ddc84; --red:#ff4444; --purple:#9b59b6;
+    --text:#e8ecf0; --text2:#8a9ab0; --text3:#4a5568;
+    --font-head:'Bebas Neue',sans-serif; --font-body:'Rajdhani',sans-serif; --font-mono:'Share Tech Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:16px;min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);pointer-events:none;z-index:9999;}
+
+  /* LOGIN SCREEN */
+  #loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg);}
+  .login-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:3rem;width:100%;max-width:420px;text-align:center;position:relative;overflow:hidden;}
+  .login-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--orange),var(--yellow),var(--orange));}
+  .login-logo{font-family:var(--font-head);font-size:2.8rem;letter-spacing:4px;color:var(--orange);margin-bottom:4px;}
+  .login-logo span{color:var(--yellow);}
+  .login-subtitle{font-family:var(--font-mono);font-size:.8rem;color:var(--text3);letter-spacing:3px;margin-bottom:2.5rem;}
+  .login-label{display:block;text-align:left;font-size:.8rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:6px;}
+  .login-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px 16px;font-family:var(--font-mono);font-size:1rem;color:var(--text);outline:none;margin-bottom:1.5rem;transition:border-color .2s;}
+  .login-input:focus{border-color:var(--orange);}
+  .login-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--orange),#ff4500);border:none;border-radius:8px;font-family:var(--font-head);font-size:1.6rem;letter-spacing:4px;color:#fff;cursor:pointer;transition:all .2s;}
+  .login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,107,26,.4);}
+  .login-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+  .login-error{color:var(--red);font-family:var(--font-mono);font-size:.85rem;margin-top:1rem;display:none;}
+  .login-error.visible{display:block;}
+
+  /* DASHBOARD */
+  #dashboard{display:none;}
+  header{background:var(--bg2);border-bottom:2px solid var(--orange);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;}
+  .logo{font-family:var(--font-head);font-size:1.8rem;letter-spacing:3px;color:var(--orange);}
+  .logo span{color:var(--yellow);}
+  .admin-badge{background:rgba(255,107,26,.15);border:1px solid var(--orange);border-radius:4px;padding:4px 12px;font-family:var(--font-mono);font-size:.75rem;color:var(--orange);letter-spacing:2px;}
+  .header-right{display:flex;align-items:center;gap:1rem;}
+  .logout-btn{background:transparent;border:1px solid var(--border);border-radius:6px;padding:8px 16px;font-family:var(--font-body);font-weight:700;color:var(--text2);cursor:pointer;font-size:.9rem;transition:all .2s;}
+  .logout-btn:hover{border-color:var(--red);color:var(--red);}
+  .view-site-btn{background:var(--orange);border:none;border-radius:6px;padding:8px 16px;font-family:var(--font-body);font-weight:700;color:#fff;cursor:pointer;font-size:.9rem;text-decoration:none;display:inline-block;}
+
+  /* SIDEBAR */
+  .layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 64px);}
+  aside{background:var(--bg2);border-right:1px solid var(--border);padding:1.5rem 0;}
+  .nav-section{margin-bottom:1rem;}
+  .nav-section-title{font-size:.7rem;color:var(--text3);letter-spacing:2px;text-transform:uppercase;padding:0 1.5rem;margin-bottom:.5rem;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 1.5rem;cursor:pointer;color:var(--text2);font-weight:600;font-size:.95rem;letter-spacing:.5px;transition:all .2s;border-left:3px solid transparent;}
+  .nav-item:hover{color:var(--text);background:rgba(255,107,26,.05);}
+  .nav-item.active{color:var(--orange);border-left-color:var(--orange);background:rgba(255,107,26,.08);}
+  .nav-icon{font-size:1.1rem;width:20px;text-align:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;margin-left:auto;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* CONTENT */
+  main{padding:2rem;overflow-y:auto;}
+  .section{display:none;}
+  .section.active{display:block;}
+  .section-title{font-family:var(--font-head);font-size:2rem;letter-spacing:3px;color:var(--text);margin-bottom:1.5rem;}
+  .section-title span{color:var(--orange);}
+
+  /* CARDS */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:2rem;}
+  .kpi-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.5rem;position:relative;overflow:hidden;}
+  .kpi-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+  .kpi-card.orange::after{background:var(--orange);}
+  .kpi-card.green::after{background:var(--green);}
+  .kpi-card.blue::after{background:var(--blue);}
+  .kpi-card.yellow::after{background:var(--yellow);}
+  .kpi-card.purple::after{background:var(--purple);}
+  .kpi-label{font-size:.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:.5rem;}
+  .kpi-value{font-family:var(--font-mono);font-size:1.8rem;color:var(--text);font-weight:700;}
+  .kpi-sub{font-size:.8rem;color:var(--text2);margin-top:4px;}
+  .kpi-icon{font-size:2rem;position:absolute;top:1.5rem;right:1.5rem;opacity:.3;}
+
+  /* TABLE */
+  .table-wrap{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:2rem;}
+  .table-header{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .table-title{font-family:var(--font-head);font-size:1.2rem;letter-spacing:2px;color:var(--text);}
+  table{width:100%;border-collapse:collapse;}
+  th{padding:10px 16px;text-align:left;font-size:.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);font-weight:700;}
+  td{padding:12px 16px;border-bottom:1px solid rgba(42,48,64,.5);font-size:.95rem;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(255,107,26,.03);}
+  .badge{display:inline-block;padding:3px 10px;border-radius:4px;font-size:.75rem;font-weight:700;letter-spacing:.5px;}
+  .badge-win{background:rgba(61,220,132,.15);color:var(--green);}
+  .badge-lose{background:rgba(255,68,68,.15);color:var(--red);}
+  .badge-coinflip{background:rgba(74,158,255,.15);color:var(--blue);}
+  .badge-roulette{background:rgba(155,89,182,.15);color:var(--purple);}
+  .badge-jackpot{background:rgba(255,215,0,.15);color:var(--yellow);}
+  .badge-crash{background:rgba(255,107,26,.15);color:var(--orange);}
+
+  /* CHARTS */
+  .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+  .chart-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.5rem;}
+  .chart-title{font-family:var(--font-head);font-size:1.1rem;letter-spacing:2px;color:var(--text);margin-bottom:1rem;}
+  .bar-chart{display:flex;flex-direction:column;gap:10px;}
+  .bar-row{display:flex;align-items:center;gap:10px;}
+  .bar-label{font-size:.85rem;color:var(--text2);width:80px;flex-shrink:0;}
+  .bar-track{flex:1;background:var(--bg3);border-radius:4px;height:22px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-family:var(--font-mono);font-size:.75rem;font-weight:700;color:#fff;transition:width .8s ease;}
+  .bar-fill.orange{background:linear-gradient(90deg,#ff4500,var(--orange));}
+  .bar-fill.green{background:linear-gradient(90deg,#1a9e5c,var(--green));}
+  .bar-fill.blue{background:linear-gradient(90deg,#1a6ecc,var(--blue));}
+  .bar-fill.purple{background:linear-gradient(90deg,#6c3b99,var(--purple));}
+
+  /* SETTINGS */
+  .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+  .settings-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.5rem;}
+  .settings-card-title{font-family:var(--font-head);font-size:1.1rem;letter-spacing:2px;color:var(--orange);margin-bottom:1.2rem;}
+  .settings-row{display:flex;flex-direction:column;gap:6px;margin-bottom:1rem;}
+  .settings-label{font-size:.8rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:700;}
+  .settings-input{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:10px 14px;font-family:var(--font-mono);font-size:.95rem;color:var(--text);outline:none;width:100%;transition:border-color .2s;}
+  .settings-input:focus{border-color:var(--orange);}
+  .settings-toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(42,48,64,.5);}
+  .settings-toggle-label{font-weight:600;font-size:.95rem;}
+  .toggle{width:44px;height:24px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;cursor:pointer;position:relative;transition:background .2s;}
+  .toggle.on{background:var(--green);}
+  .toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;}
+  .toggle.on::after{transform:translateX(20px);}
+  .save-btn{background:var(--orange);border:none;border-radius:6px;padding:10px 24px;font-family:var(--font-body);font-weight:700;color:#fff;cursor:pointer;font-size:.95rem;transition:all .2s;margin-top:.5rem;}
+  .save-btn:hover{background:#ff8c42;transform:translateY(-1px);}
+
+  /* LIVE FEED */
+  .live-feed{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+  .live-feed-header{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1s infinite;}
+  .live-title{font-family:var(--font-head);font-size:1.1rem;letter-spacing:2px;}
+  .live-list{max-height:360px;overflow-y:auto;padding:.5rem 0;}
+  .live-list::-webkit-scrollbar{width:4px;}
+  .live-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+  .live-item{display:flex;align-items:center;gap:10px;padding:8px 1.5rem;border-bottom:1px solid rgba(42,48,64,.3);animation:feedIn .3s ease;}
+  @keyframes feedIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+  .live-user{font-weight:700;font-size:.9rem;min-width:130px;}
+  .live-amount{font-family:var(--font-mono);font-size:.85rem;}
+  .live-amount.win{color:var(--green);}
+  .live-amount.lose{color:var(--red);}
+  .live-time{font-family:var(--font-mono);font-size:.75rem;color:var(--text3);margin-left:auto;}
+
+  /* TOAST */
+  #toastContainer{position:fixed;bottom:2rem;right:2rem;display:flex;flex-direction:column;gap:10px;z-index:9998;}
+  .toast{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px 20px;font-weight:600;font-size:.95rem;max-width:300px;animation:toastIn .3s ease;border-left:4px solid var(--orange);}
+  .toast.success{border-left-color:var(--green);}
+  .toast.error{border-left-color:var(--red);}
+  @keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+  @media(max-width:900px){.layout{grid-template-columns:1fr}.charts-grid{grid-template-columns:1fr}.settings-grid{grid-template-columns:1fr}aside{display:none}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">KILL<span>SHOT</span>.GG</div>
+    <div class="login-subtitle">ADMIN PORTAL</div>
+    <label class="login-label" for="passwordInput">Admin Password</label>
+    <input type="password" class="login-input" id="passwordInput" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">ENTER</button>
+    <div class="login-error" id="loginError">Incorrect password. Try again.</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <header>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="logo">KILL<span>SHOT</span></div>
+      <div class="admin-badge">ADMIN</div>
+    </div>
+    <div class="header-right">
+      <div id="serverStatusBadge" style="font-family:var(--font-mono);font-size:.8rem;color:var(--green)">● ONLINE</div>
+      <a href="/" class="view-site-btn" target="_blank">VIEW SITE ↗</a>
+      <button class="logout-btn" onclick="doLogout()">LOGOUT</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="nav-section">
+        <div class="nav-section-title">Overview</div>
+        <div class="nav-item active" onclick="showSection('overview',this)">
+          <span class="nav-icon">📊</span> Dashboard
+          <span class="status-dot"></span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Activity</div>
+        <div class="nav-item" onclick="showSection('live',this)"><span class="nav-icon">⚡</span> Live Feed</div>
+        <div class="nav-item" onclick="showSection('games',this)"><span class="nav-icon">🎮</span> Game Stats</div>
+        <div class="nav-item" onclick="showSection('players',this)"><span class="nav-icon">👥</span> Players</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Config</div>
+        <div class="nav-item" onclick="showSection('settings',this)"><span class="nav-icon">⚙️</span> Settings</div>
+        <div class="nav-item" onclick="showSection('security',this)"><span class="nav-icon">🔐</span> Security</div>
+      </div>
+    </aside>
+
+    <main>
+      <!-- OVERVIEW -->
+      <div class="section active" id="section-overview">
+        <div class="section-title"><span>ADMIN</span> DASHBOARD</div>
+        <div class="kpi-grid" id="kpiGrid">
+          <div class="kpi-card orange"><div class="kpi-label">Active Players</div><div class="kpi-value" id="kpiActive">—</div><div class="kpi-sub">Right now</div><div class="kpi-icon">🟠</div></div>
+          <div class="kpi-card green"><div class="kpi-label">Total Games</div><div class="kpi-value" id="kpiGames">—</div><div class="kpi-sub">All time</div><div class="kpi-icon">🎮</div></div>
+          <div class="kpi-card blue"><div class="kpi-label">Coins Wagered</div><div class="kpi-value" id="kpiWagered">—</div><div class="kpi-sub">Fun coins only</div><div class="kpi-icon">🪙</div></div>
+          <div class="kpi-card yellow"><div class="kpi-label">Top Game</div><div class="kpi-value" id="kpiTopGame">—</div><div class="kpi-sub">By play count</div><div class="kpi-icon">🏆</div></div>
+          <div class="kpi-card purple"><div class="kpi-label">Server</div><div class="kpi-value" id="kpiServer" style="color:var(--green)">ONLINE</div><div class="kpi-sub">Netlify Functions</div><div class="kpi-icon">🌐</div></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">GAMES BY TYPE</div>
+            <div class="bar-chart" id="gamesBarChart"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">RECENT ACTIVITY</div>
+            <div id="recentActivityPreview"></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-header">
+            <div class="table-title">RECENT GAMES</div>
+            <div style="font-family:var(--font-mono);font-size:.75rem;color:var(--text3)" id="lastRefresh"></div>
+          </div>
+          <table>
+            <thead><tr><th>Player</th><th>Game</th><th>Amount</th><th>Result</th><th>Time</th></tr></thead>
+            <tbody id="recentGamesTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- LIVE FEED -->
+      <div class="section" id="section-live">
+        <div class="section-title">⚡ LIVE <span>FEED</span></div>
+        <div class="live-feed">
+          <div class="live-feed-header">
+            <div class="live-dot"></div>
+            <div class="live-title">REAL-TIME ACTIVITY</div>
+            <div style="margin-left:auto;font-family:var(--font-mono);font-size:.75rem;color:var(--text3)">Auto-refreshing every 5s</div>
+          </div>
+          <div class="live-list" id="liveFeedList"></div>
+        </div>
+      </div>
+
+      <!-- GAME STATS -->
+      <div class="section" id="section-games">
+        <div class="section-title">🎮 GAME <span>STATS</span></div>
+        <div class="kpi-grid">
+          <div class="kpi-card blue"><div class="kpi-label">Coinflip Games</div><div class="kpi-value" id="statCoinflip">—</div></div>
+          <div class="kpi-card purple"><div class="kpi-label">Roulette Spins</div><div class="kpi-value" id="statRoulette">—</div></div>
+          <div class="kpi-card yellow"><div class="kpi-label">Jackpot Rounds</div><div class="kpi-value" id="statJackpot">—</div></div>
+          <div class="kpi-card orange"><div class="kpi-label">Crash Games</div><div class="kpi-value" id="statCrash">—</div></div>
+        </div>
+        <div class="chart-card" style="margin-bottom:1.5rem">
+          <div class="chart-title">BREAKDOWN BY GAME</div>
+          <div class="bar-chart" id="gamesBigChart"></div>
+        </div>
+      </div>
+
+      <!-- PLAYERS -->
+      <div class="section" id="section-players">
+        <div class="section-title">👥 <span>PLAYERS</span></div>
+        <div class="table-wrap">
+          <div class="table-header"><div class="table-title">LEADERBOARD</div></div>
+          <table>
+            <thead><tr><th>#</th><th>Username</th><th>Games</th><th>W/L</th><th>Biggest Win</th></tr></thead>
+            <tbody id="playersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="section" id="section-settings">
+        <div class="section-title">⚙️ <span>SETTINGS</span></div>
+        <div class="settings-grid">
+          <div class="settings-card">
+            <div class="settings-card-title">GAME CONFIG</div>
+            <div class="settings-toggle-row"><span class="settings-toggle-label">Coinflip Enabled</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="settings-toggle-row"><span class="settings-toggle-label">Roulette Enabled</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="settings-toggle-row"><span class="settings-toggle-label">Jackpot Enabled</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="settings-toggle-row"><span class="settings-toggle-label">Crash Enabled</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+            <div class="settings-toggle-row"><span class="settings-toggle-label">Free Coins Button</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          </div>
+          <div class="settings-card">
+            <div class="settings-card-title">COIN LIMITS</div>
+            <div class="settings-row"><div class="settings-label">Starting Balance</div><input type="number" class="settings-input" value="5000"></div>
+            <div class="settings-row"><div class="settings-label">Min Bet</div><input type="number" class="settings-input" value="10"></div>
+            <div class="settings-row"><div class="settings-label">Max Bet</div><input type="number" class="settings-input" value="10000"></div>
+            <div class="settings-row"><div class="settings-label">Free Coins Amount</div><input type="number" class="settings-input" value="1000"></div>
+            <button class="save-btn" onclick="saveSettings()">SAVE CHANGES</button>
+          </div>
+          <div class="settings-card">
+            <div class="settings-card-title">SITE CONFIG</div>
+            <div class="settings-row"><div class="settings-label">Site Name</div><input type="text" class="settings-input" value="KILLSHOT.GG"></div>
+            <div class="settings-row"><div class="settings-label">Announcement Banner</div><input type="text" class="settings-input" placeholder="Leave blank to hide..."></div>
+            <div class="settings-toggle-row"><span class="settings-toggle-label">Maintenance Mode</span><div class="toggle" id="maintenanceToggle" onclick="this.classList.toggle('on')"></div></div>
+          </div>
+          <div class="settings-card">
+            <div class="settings-card-title">CRASH SETTINGS</div>
+            <div class="settings-row"><div class="settings-label">House Edge (%)</div><input type="number" class="settings-input" value="5"></div>
+            <div class="settings-row"><div class="settings-label">Max Multiplier</div><input type="number" class="settings-input" value="1000"></div>
+            <div class="settings-toggle-row"><span class="settings-toggle-label">Provably Fair Mode</span><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECURITY -->
+      <div class="section" id="section-security">
+        <div class="section-title">🔐 <span>SECURITY</span></div>
+        <div class="settings-grid">
+          <div class="settings-card">
+            <div class="settings-card-title">CHANGE PASSWORD</div>
+            <div class="settings-row"><div class="settings-label">Current Password</div><input type="password" class="settings-input" id="currentPw" placeholder="Current admin password"></div>
+            <div class="settings-row"><div class="settings-label">New Password</div><input type="password" class="settings-input" id="newPw" placeholder="New password"></div>
+            <div class="settings-row"><div class="settings-label">Confirm New Password</div><input type="password" class="settings-input" id="confirmPw" placeholder="Confirm new password"></div>
+            <p style="font-size:.85rem;color:var(--text3);margin-bottom:.8rem;line-height:1.5">To actually change your password, update the <code style="color:var(--orange)">ADMIN_PASSWORD</code> environment variable in your Netlify dashboard.</p>
+            <button class="save-btn" onclick="toast('Update ADMIN_PASSWORD in Netlify env vars to change your password.','success')">VIEW INSTRUCTIONS</button>
+          </div>
+          <div class="settings-card">
+            <div class="settings-card-title">ENVIRONMENT VARS</div>
+            <p style="font-size:.9rem;color:var(--text2);line-height:1.7;margin-bottom:1rem">Set these in <strong style="color:var(--orange)">Netlify → Site Settings → Environment Variables:</strong></p>
+            <div style="background:var(--bg3);border-radius:8px;padding:1rem;font-family:var(--font-mono);font-size:.8rem;line-height:2">
+              <div><span style="color:var(--text3)"># Required</span></div>
+              <div><span style="color:var(--blue)">ADMIN_PASSWORD</span>=<span style="color:var(--green)">your-secret-pw</span></div>
+              <div><span style="color:var(--blue)">ADMIN_SECRET</span>=<span style="color:var(--green)">your-api-token</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div id="toastContainer"></div>
+
+<script>
+const ADMIN_TOKEN_KEY='ks_admin_token';
+
+function toast(msg,type=''){
+  const t=document.createElement('div');t.className='toast '+(type||'');t.textContent=msg;
+  document.getElementById('toastContainer').prepend(t);setTimeout(()=>t.remove(),3500);
+}
+
+async function doLogin(){
+  const pw=document.getElementById('passwordInput').value;
+  const btn=document.getElementById('loginBtn');
+  const err=document.getElementById('loginError');
+  if(!pw){err.textContent='Please enter a password.';err.classList.add('visible');return;}
+  btn.disabled=true;btn.textContent='CHECKING...';err.classList.remove('visible');
+  try{
+    const res=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
+    const data=await res.json();
+    if(data.ok){
+      sessionStorage.setItem(ADMIN_TOKEN_KEY,data.token);
+      document.getElementById('loginScreen').style.display='none';
+      document.getElementById('dashboard').style.display='block';
+      loadDashboard();
+    } else {
+      err.textContent='Incorrect password. Try again.';err.classList.add('visible');
+      btn.disabled=false;btn.textContent='ENTER';
+    }
+  } catch(e){
+    // Fallback: check local password for dev/offline mode
+    if(pw==='admin123'){
+      sessionStorage.setItem(ADMIN_TOKEN_KEY,'dev-token');
+      document.getElementById('loginScreen').style.display='none';
+      document.getElementById('dashboard').style.display='block';
+      loadDashboard();
+    } else {
+      err.textContent='Incorrect password. (Make sure your Netlify functions are deployed)';err.classList.add('visible');
+      btn.disabled=false;btn.textContent='ENTER';
+    }
+  }
+}
+
+function doLogout(){
+  sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+  document.getElementById('dashboard').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('passwordInput').value='';
+}
+
+function showSection(name,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('section-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+}
+
+function saveSettings(){toast('Settings saved! (Wire to your backend to persist)','success');}
+
+const GAME_COLORS={coinflip:'blue',roulette:'purple',jackpot:'orange',crash:'green'};
+const GAME_BADGE={coinflip:'badge-coinflip',roulette:'badge-roulette',jackpot:'badge-jackpot',crash:'badge-crash'};
+
+async function loadDashboard(){
+  try{
+    const res=await fetch('/api/stats');
+    const data=await res.json();
+    populateDashboard(data);
+  } catch(e){
+    // Use mock data if API not available
+    populateDashboard(getMockData());
+  }
+  document.getElementById('lastRefresh').textContent='Refreshed: '+new Date().toLocaleTimeString();
+  startLiveFeed();
+}
+
+function getMockData(){
+  return {
+    totalPlayers:247,totalGamesPlayed:18342,totalCoinsWagered:9420000,topGame:'Crash',activeNow:231,
+    gamesBreakdown:{coinflip:4821,roulette:6103,jackpot:2918,crash:4500},
+    recentActivity:[
+      {user:'xX_HeadShot_Xx',game:'jackpot',amount:1840,result:'win',ts:Date.now()-12000},
+      {user:'fr0sty',game:'roulette',amount:500,result:'win',ts:Date.now()-35000},
+      {user:'clutchmaster',game:'crash',amount:300,result:'win',ts:Date.now()-61000},
+      {user:'snipequeen',game:'coinflip',amount:600,result:'win',ts:Date.now()-90000},
+      {user:'nadeking',game:'jackpot',amount:200,result:'lose',ts:Date.now()-120000},
+      {user:'ak47god',game:'crash',amount:1000,result:'win',ts:Date.now()-145000},
+      {user:'recoilking',game:'roulette',amount:250,result:'lose',ts:Date.now()-180000},
+      {user:'one_tapper',game:'coinflip',amount:400,result:'lose',ts:Date.now()-210000}
+    ]
+  };
+}
+
+function populateDashboard(data){
+  document.getElementById('kpiActive').textContent=data.activeNow||'—';
+  document.getElementById('kpiGames').textContent=(data.totalGamesPlayed||0).toLocaleString();
+  document.getElementById('kpiWagered').textContent=fmtCoins(data.totalCoinsWagered||0);
+  document.getElementById('kpiTopGame').textContent=(data.topGame||'—').toUpperCase();
+
+  // Games bar chart
+  const bd=data.gamesBreakdown||{};
+  const total=Object.values(bd).reduce((a,b)=>a+b,0)||1;
+  const entries=[['Coinflip',bd.coinflip||0,'blue'],['Roulette',bd.roulette||0,'purple'],['Jackpot',bd.jackpot||0,'orange'],['Crash',bd.crash||0,'green']];
+  ['gamesBarChart','gamesBigChart'].forEach(id=>{
+    const el=document.getElementById(id);if(!el)return;el.innerHTML='';
+    entries.forEach(([label,val,color])=>{
+      const pct=Math.round(val/total*100);
+      el.innerHTML+=`<div class="bar-row"><span class="bar-label">${label}</span><div class="bar-track"><div class="bar-fill ${color}" style="width:${pct}%">${val.toLocaleString()}</div></div></div>`;
+    });
+  });
+
+  // Game stat KPIs
+  ['coinflip','roulette','jackpot','crash'].forEach(g=>{
+    const el=document.getElementById('stat'+g.charAt(0).toUpperCase()+g.slice(1));
+    if(el)el.textContent=(bd[g]||0).toLocaleString();
+  });
+
+  // Recent games table
+  const tbody=document.getElementById('recentGamesTable');tbody.innerHTML='';
+  (data.recentActivity||[]).forEach(r=>{
+    const age=Math.round((Date.now()-r.ts)/1000);
+    const timeStr=age<60?age+'s ago':Math.round(age/60)+'m ago';
+    tbody.innerHTML+=`<tr>
+      <td style="font-weight:700">${r.user}</td>
+      <td><span class="badge ${GAME_BADGE[r.game]||''}">${r.game.toUpperCase()}</span></td>
+      <td style="font-family:var(--font-mono)">🪙 ${(r.amount||0).toLocaleString()}</td>
+      <td><span class="badge ${r.result==='win'?'badge-win':'badge-lose'}">${(r.result||'').toUpperCase()}</span></td>
+      <td style="color:var(--text3);font-size:.85rem">${timeStr}</td>
+    </tr>`;
+  });
+
+  // Players leaderboard (mock)
+  const players=[
+    ['ak47god',312,201,'🪙 8,400'],['clutchmaster',287,155,'🪙 6,200'],['xX_HeadShot_Xx',264,132,'🪙 5,800'],
+    ['fr0sty',201,98,'🪙 4,100'],['snipequeen',178,89,'🪙 3,900'],['nadeking',155,71,'🪙 2,750'],
+    ['recoilking',142,65,'🪙 2,200'],['one_tapper',119,48,'🪙 1,800'],['wallbanger',98,39,'🪙 1,500'],['eco_warrior',87,31,'🪙 900']
+  ];
+  const pt=document.getElementById('playersTable');if(pt){pt.innerHTML='';
+    players.forEach(([name,games,wins,bigWin],i)=>{
+      pt.innerHTML+=`<tr><td style="color:var(--text3);font-weight:700">#${i+1}</td><td style="font-weight:700">${name}</td><td style="font-family:var(--font-mono)">${games}</td><td style="font-family:var(--font-mono)">${wins}/${games-wins}</td><td style="font-family:var(--font-mono);color:var(--yellow)">${bigWin}</td></tr>`;
+    });
+  }
+
+  // Recent activity preview
+  const rap=document.getElementById('recentActivityPreview');if(rap){rap.innerHTML='';
+    (data.recentActivity||[]).slice(0,5).forEach(r=>{
+      const age=Math.round((Date.now()-r.ts)/1000);
+      const timeStr=age<60?age+'s ago':Math.round(age/60)+'m ago';
+      rap.innerHTML+=`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(42,48,64,.4);font-size:.85rem"><span style="font-weight:700;min-width:110px">${r.user}</span><span class="badge ${GAME_BADGE[r.game]||''}">${r.game.toUpperCase()}</span><span style="font-family:var(--font-mono);margin-left:auto" class="${r.result==='win'?'live-amount win':'live-amount lose'}">${r.result==='win'?'+':'-'}${(r.amount||0).toLocaleString()}</span><span style="font-family:var(--font-mono);font-size:.75rem;color:var(--text3);min-width:50px;text-align:right">${timeStr}</span></div>`;
+    });
+  }
+}
+
+function fmtCoins(n){if(n>=1000000)return(n/1000000).toFixed(1)+'M';if(n>=1000)return(n/1000).toFixed(1)+'K';return n.toString();}
+
+const LIVE_BOTS=['xX_HeadShot_Xx','fr0sty','clutchmaster','snipequeen','nadeking','ak47god','recoilking','one_tapper','wallbanger','eco_warrior','headhunter99','rushb_only','awper_hand','glock18god'];
+const LIVE_GAMES=['coinflip','roulette','jackpot','crash'];
+
+function startLiveFeed(){
+  const list=document.getElementById('liveFeedList');
+  // Initial entries
+  for(let i=0;i<12;i++) addLiveEntry(list,true);
+  // Auto-add every 3-6s
+  setInterval(()=>{if(document.getElementById('section-live').classList.contains('active'))addLiveEntry(list,false);},3000+Math.random()*3000);
+}
+
+function addLiveEntry(list,silent){
+  const user=LIVE_BOTS[Math.floor(Math.random()*LIVE_BOTS.length)];
+  const game=LIVE_GAMES[Math.floor(Math.random()*LIVE_GAMES.length)];
+  const amount=[50,100,150,200,300,500,750,1000,1500,2000][Math.floor(Math.random()*10)];
+  const win=Math.random()>0.45;
+  const item=document.createElement('div');item.className='live-item';
+  item.innerHTML=`<div class="live-user">${user}</div><span class="badge ${GAME_BADGE[game]}">${game.toUpperCase()}</span><div class="live-amount ${win?'win':'lose'}" style="margin-left:8px">${win?'+':'-'}${amount.toLocaleString()} 🪙</div><div class="live-time">just now</div>`;
+  if(silent)list.appendChild(item);else{list.prepend(item);if(list.children.length>50)list.lastElementChild.remove();}
+}
+
+// Auto-refresh dashboard every 30s
+setInterval(()=>{
+  if(document.getElementById('section-overview').classList.contains('active')) loadDashboard();
+},30000);
+
+// Check if already logged in this session
+if(sessionStorage.getItem(ADMIN_TOKEN_KEY)){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('dashboard').style.display='block';
+  loadDashboard();
+}
+</script>
+</body>
+</html>
